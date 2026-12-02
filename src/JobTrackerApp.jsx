@@ -13,7 +13,7 @@ import {
 import { initAI, getJobFinderSystemPrompt, getCandidateFinderSystemPrompt } from './services/aiAssistant';
 import {
   getStatuses, getTerminalStatuses, getRejectedStatuses, getFunnelOrder, getFunnelGroups,
-  getStorageKey, INTERVIEW_TYPE_KEYS, filterItemsForMode,
+  getStorageKey, INTERVIEW_TYPE_KEYS, filterItemsForMode, toFunnelColor,
 } from './statuses';
 import Onboarding from './components/Onboarding';
 import UpdateBanner from './components/UpdateBanner';
@@ -29,6 +29,7 @@ import ChatModal from './components/ChatModal';
 import Tooltip from './components/Tooltip';
 import ModeDropdown from './components/ModeDropdown';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import ThemeToggle from './components/ThemeToggle';
 import MobileOverflowMenu from './components/MobileOverflowMenu';
 import CalendarView from './components/CalendarView';
 import SearchFilter from './components/SearchFilter';
@@ -52,6 +53,8 @@ import { useToast } from './hooks/useToast';
 import { saveJsonFile, saveCsvFile } from './utils/saveFile';
 import { toCSV } from './utils/csv';
 import { useBackGestureGuard } from './hooks/useBackGestureGuard';
+import { useBackClose } from './hooks/useBackClose';
+import ExitConfirmDialog from './components/ExitConfirmDialog';
 import { itemsInColumn } from './utils/boardOrder';
 
 const Linkedin = ({ size = 16, ...p }) => (
@@ -167,6 +170,7 @@ export default function JobTrackerApp({ mode = 'jobseeker', onModeChange }) {
   const [showAIFinder, setShowAIFinder] = useState(false);
   const [rejectionCompany, setRejectionCompany] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const { canInstall, runInstall } = usePwaInstall();
 
   // UX Improvements: Search, Filter, Bulk Actions
@@ -336,12 +340,40 @@ export default function JobTrackerApp({ mode = 'jobseeker', onModeChange }) {
     }
   }, []);
 
-  useBackGestureGuard({
+  const releaseBackGuard = useBackGestureGuard({
     activeTab,
     selectedId,
     onNavigate: (tab, itemId) => { setActiveTab(tab); setSelectedId(itemId); setIsEditing(false); },
-    onExit: () => { setActiveTab('board'); setSelectedId(null); setIsEditing(false); },
+    onExit: () => {
+      if (activeTab === 'board' && !selectedId && !isEditing) {
+        setShowExitConfirm(true);
+        return;
+      }
+      setActiveTab('board');
+      setSelectedId(null);
+      setIsEditing(false);
+    },
   });
+
+  // Two entries sit above the one the app was opened on (the guard's sentinel
+  // and the re-armed entry), so -2 steps out of the app where the browser has
+  // an earlier page. On a PWA or Android shell there is none and this is a
+  // no-op; with the guard released the next Back then leaves.
+  const leaveApp = () => {
+    releaseBackGuard();
+    setShowExitConfirm(false);
+    window.history.go(-2);
+  };
+
+  // Back closes the open form, dialog or menu before it leaves the view.
+  useBackClose(isEditing, () => setIsEditing(false), 'editing');
+  useBackClose(showOnboarding, () => setShowOnboarding(false), 'onboarding');
+  useBackClose(showAISettings, () => setShowAISettings(false), 'ai-settings');
+  useBackClose(showTemplates, () => setShowTemplates(false), 'templates');
+  useBackClose(showAIFinder, () => setShowAIFinder(false), 'ai-finder');
+  useBackClose(Boolean(simulationData), () => setSimulationData(null), 'simulation');
+  useBackClose(Boolean(rejectionCompany), () => setRejectionCompany(null), 'rejection');
+  useBackClose(mobileMenuOpen, () => setMobileMenuOpen(false), 'mobile-menu');
 
   const handleSignIn = async () => {
     try {
@@ -696,25 +728,25 @@ Rules:
     const isRejected = rejectedStatuses.includes(company.status);
     const body = (
       <>
-        <div className="font-bold text-gray-800 mb-1">{safeStr(company.name)}</div>
-        <div className="text-sm text-gray-600">{safeStr(company.role)}</div>
+        <div className="font-bold text-gray-800 dark:text-gray-100 mb-1">{safeStr(company.name)}</div>
+        <div className="text-sm text-gray-600 dark:text-gray-300">{safeStr(company.role)}</div>
         {company.location && (
-          <div className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-2 flex items-center gap-1">
             <MapPin size={12} /> {safeStr(company.location)}
           </div>
         )}
         {(company.companySector || company.companySize || company.applicationSource) && (
           <div className="mt-1.5 flex flex-wrap gap-1">
-            {company.companySector && <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-500 font-medium">{safeStr(company.companySector)}</span>}
-            {company.companySize && <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 font-medium">👥 {safeStr(company.companySize)}</span>}
-            {company.applicationSource && <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-500 font-medium">{t(`applicationSource.${company.applicationSource}`, company.applicationSource.replace(/_/g, ' '))}</span>}
+            {company.companySector && <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 text-blue-500 dark:text-blue-400 font-medium">{safeStr(company.companySector)}</span>}
+            {company.companySize && <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 font-medium">👥 {safeStr(company.companySize)}</span>}
+            {company.applicationSource && <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-900/20 text-purple-500 dark:text-purple-400 font-medium">{t(`applicationSource.${company.applicationSource}`, company.applicationSource.replace(/_/g, ' '))}</span>}
           </div>
         )}
         {journeySteps.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-0.5">
             {journeySteps.map((step, i) => (
               <React.Fragment key={i}>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${isRejected ? 'bg-red-50 text-red-500' : 'bg-indigo-50 text-indigo-500'}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${isRejected ? 'bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400' : 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-500 dark:text-indigo-400'}`}>
                   {tInterviewType(step)}
                 </span>
                 {i < journeySteps.length - 1 && <span className="text-gray-300 text-[10px]">›</span>}
@@ -723,7 +755,7 @@ Rules:
             {isRejected && (
               <>
                 <span className="text-gray-300 text-[10px]">›</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded font-medium bg-red-100 text-red-600">
+                <span className="text-[10px] px-1.5 py-0.5 rounded font-medium bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400">
                   {tStatus(company.status)}
                 </span>
               </>
@@ -732,7 +764,7 @@ Rules:
         )}
       </>
     );
-    const cardClass = `${company.cardColor ? '' : 'bg-white'} p-4 rounded-lg shadow-sm border border-gray-200 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow touch-manipulation`;
+    const cardClass = `${company.cardColor ? '' : 'bg-white dark:bg-gray-800'} p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow touch-manipulation`;
     const cardStyle = company.cardColor ? { backgroundColor: company.cardColor } : undefined;
     if (overlay) {
       return (
@@ -755,15 +787,15 @@ Rules:
   };
 
   const renderBoard = () => (
-    <div className="flex-1 overflow-x-auto p-3 sm:p-6 bg-slate-50 min-h-0 flex flex-col">
+    <div className="flex-1 overflow-x-auto p-3 sm:p-6 bg-slate-50 dark:bg-slate-900 min-h-0 flex flex-col">
       {companies.length === 0 ? (
         <div className="w-full flex flex-col items-center justify-center p-8">
-          <div className="bg-white p-10 rounded-2xl shadow-xl border border-gray-200 text-center max-w-lg w-full">
-            <div className="bg-indigo-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 p-3">
+          <div className="bg-white dark:bg-gray-800 p-10 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 text-center max-w-lg w-full">
+            <div className="bg-indigo-50 dark:bg-indigo-900/20 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 p-3">
               <AppBrandMark size={56} />
             </div>
-            <h2 className="text-2xl font-black text-gray-800 mb-2">{tMode('board.emptyTitle')}</h2>
-            <p className="text-gray-500 mb-8 text-sm">{tMode('board.emptyDesc')}</p>
+            <h2 className="text-2xl font-black text-gray-800 dark:text-gray-100 mb-2">{tMode('board.emptyTitle')}</h2>
+            <p className="text-gray-500 dark:text-gray-400 mb-8 text-sm">{tMode('board.emptyDesc')}</p>
 
             {!user && (
               <button
@@ -783,25 +815,25 @@ Rules:
 
             <button
               onClick={triggerFileInput}
-              className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm py-3 px-6 rounded-xl flex items-center justify-center gap-2 mb-3"
+              className="w-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold text-sm py-3 px-6 rounded-xl flex items-center justify-center gap-2 mb-3"
             >
               <Upload size={16} /> {tMode('board.loadButton')}
             </button>
 
             <button
               onClick={() => setShowOnboarding(true)}
-              className="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm py-2.5 px-6 rounded-xl border border-indigo-200 flex items-center justify-center gap-2 mb-4"
+              className="w-full bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-sm py-2.5 px-6 rounded-xl border border-indigo-200 dark:border-indigo-800 flex items-center justify-center gap-2 mb-4"
             >
               💡 {tMode('board.viewTutorial', 'View Tutorial')}
             </button>
 
-            <div className="grid grid-cols-2 gap-3 text-left text-xs text-gray-500">
-              <div className="bg-indigo-50 p-3 rounded-lg text-gray-600">
-                <div className="font-bold text-indigo-700 mb-1 flex items-center gap-1"><Cloud size={12} /> {tMode('board.modeCloudTitle')}</div>
+            <div className="grid grid-cols-2 gap-3 text-left text-xs text-gray-500 dark:text-gray-400">
+              <div className="bg-indigo-50 dark:bg-indigo-900/20 p-3 rounded-lg text-gray-600 dark:text-gray-300">
+                <div className="font-bold text-indigo-700 dark:text-indigo-300 mb-1 flex items-center gap-1"><Cloud size={12} /> {tMode('board.modeCloudTitle')}</div>
                 <p>{tMode('board.modeCloudDesc')}</p>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <div className="font-bold text-gray-700 mb-1 flex items-center gap-1"><Download size={12} /> {tMode('board.modeLocalTitle')}</div>
+              <div className="bg-gray-50 dark:bg-gray-900 p-3 rounded-lg">
+                <div className="font-bold text-gray-700 dark:text-gray-200 mb-1 flex items-center gap-1"><Download size={12} /> {tMode('board.modeLocalTitle')}</div>
                 <p>{tMode('board.modeLocalDesc')}</p>
               </div>
             </div>
@@ -815,7 +847,7 @@ Rules:
           getColumnItems={(items, statusId) => itemsInColumn(items, statusId).filter((c) => filteredCompanies.some((f) => String(f.id) === String(c.id)))}
           className="flex flex-col sm:flex-row gap-4 sm:gap-6 sm:h-full min-h-0"
           columnClassName="w-full sm:w-80 sm:flex-shrink-0 flex flex-col sm:h-full"
-          listClassName="bg-gray-100 rounded-b-xl p-3 flex-1 overflow-y-auto space-y-3 custom-scrollbar"
+          listClassName="bg-gray-100 dark:bg-gray-700 rounded-b-xl p-3 flex-1 overflow-y-auto space-y-3 custom-scrollbar"
           renderColumnHeader={(statusObj, statusCompanies) => (
             <div className={`rounded-t-xl px-4 py-3 font-bold border-b-4 shadow-sm ${statusObj.color}`}>
               {tStatus(statusObj.id)} ({statusCompanies.length})
@@ -828,15 +860,15 @@ Rules:
   );
 
   const renderTimeline = () => (
-    <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 min-h-0 custom-scrollbar">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 dark:bg-slate-900 min-h-0 custom-scrollbar">
       <div className="max-w-3xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-2">
-          <Activity className="text-blue-600" /> {t('timeline.title')}
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-8 flex items-center gap-2">
+          <Activity className="text-blue-600 dark:text-blue-400" /> {t('timeline.title')}
         </h2>
         {timelineEvents.length === 0 ? (
-          <div className="text-center text-gray-500 mt-10">{t('timeline.empty')}</div>
+          <div className="text-center text-gray-500 dark:text-gray-400 mt-10">{t('timeline.empty')}</div>
         ) : (
-          <div className={`relative ${timelineBorder} border-blue-200 space-y-8`}>
+          <div className={`relative ${timelineBorder} border-blue-200 dark:border-blue-800 space-y-8`}>
             {timelineEvents.map((event, index) => (
               <div key={index} className="relative">
                 <div className={`absolute ${timelineDot} top-1 w-4 h-4 rounded-full bg-blue-500 border-4 border-white shadow-sm`}></div>
@@ -845,23 +877,23 @@ Rules:
                   tabIndex={0}
                   onClick={() => { selectCompany({ id: event.parentId }); navigateTo('list', event.parentId); }}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCompany({ id: event.parentId }); navigateTo('list', event.parentId); } }}
-                  className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-400"
+                  className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-400"
                 >
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex items-center gap-2">
-                      <span className={`px-2 py-1 text-xs font-bold rounded-md ${event.eventType === 'interview' ? 'bg-purple-100 text-purple-700' : 'bg-orange-100 text-orange-700'}`}>
+                      <span className={`px-2 py-1 text-xs font-bold rounded-md ${event.eventType === 'interview' ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300' : 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300'}`}>
                         {event.eventType === 'interview' ? t('timeline.interview') : t('timeline.assignmentSubmission')}
                       </span>
-                      <span className="font-bold text-gray-800">{safeStr(event.companyName)}</span>
+                      <span className="font-bold text-gray-800 dark:text-gray-100">{safeStr(event.companyName)}</span>
                     </div>
-                    <div className="text-sm text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded">
+                    <div className="text-sm text-gray-500 dark:text-gray-400 font-medium bg-gray-50 dark:bg-gray-900 px-2 py-1 rounded">
                       {formatDate(event.date)}
                     </div>
                   </div>
                   <h3 className="font-bold text-lg mb-1">{event.eventType === 'interview' ? (event.type ? tInterviewType(event.type) : '') : safeStr(event.task)}</h3>
-                  <p className="text-gray-600 text-sm whitespace-pre-wrap">{safeStr(event.summary || event.notes)}</p>
+                  <p className="text-gray-600 dark:text-gray-300 text-sm whitespace-pre-wrap">{safeStr(event.summary || event.notes)}</p>
                   {event.interviewer && (
-                    <div className="mt-3 text-sm text-gray-500 flex items-center gap-1">
+                    <div className="mt-3 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
                       <User size={14} /> {t('timeline.interviewer')} {safeStr(event.interviewer)}
                     </div>
                   )}
@@ -878,10 +910,10 @@ Rules:
 
   const renderStats = () => {
     const statCards = [
-      { label: tMode('stats.total', 'Total Applications'), value: stats.total, color: 'text-blue-600' },
-      { label: tMode('stats.active', 'Active'), value: stats.active, color: 'text-indigo-600' },
-      { label: tMode('stats.responseRate', 'Response Rate'), value: `${stats.responseRate}%`, color: 'text-green-600' },
-      { label: tMode('stats.interviews', 'Interviews'), value: stats.interviewCount, color: 'text-purple-600' },
+      { label: tMode('stats.total', 'Total Applications'), value: stats.total, color: 'text-blue-600 dark:text-blue-400' },
+      { label: tMode('stats.active', 'Active'), value: stats.active, color: 'text-indigo-600 dark:text-indigo-400' },
+      { label: tMode('stats.responseRate', 'Response Rate'), value: `${stats.responseRate}%`, color: 'text-green-600 dark:text-green-400' },
+      { label: tMode('stats.interviews', 'Interviews'), value: stats.interviewCount, color: 'text-purple-600 dark:text-purple-400' },
     ];
     const maxCount = Math.max(...STATUSES.map(s => stats.byStatus[s.id] || 0), 1);
 
@@ -891,7 +923,7 @@ Rules:
       return {
         id,
         label: tStatus(id),
-        color: statusDef ? statusDef.color.replace('border-', 'border-').replace('200', '300') : 'bg-gray-100 text-gray-800 border-gray-300',
+        color: statusDef ? toFunnelColor(statusDef.color) : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-600',
       };
     });
     const FUNNEL_ORDER = funnelOrder;
@@ -939,7 +971,7 @@ Rules:
     const funnelGroupCounts = getFunnelGroups(mode).map(group =>
       group.map(id => {
         const stage = journeyCounts.find(s => s.id === id);
-        return stage || { id, label: tStatus(id), color: 'bg-gray-100 text-gray-800 border-gray-300', count: companiesReachedStage(id) };
+        return stage || { id, label: tStatus(id), color: 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-600', count: companiesReachedStage(id) };
       })
     );
 
@@ -959,15 +991,15 @@ Rules:
     }
 
     return (
-      <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 min-h-0 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 dark:bg-slate-900 min-h-0 custom-scrollbar">
         <div className="max-w-4xl mx-auto space-y-8">
-          <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <BarChart2 className="text-indigo-600" /> {tMode('stats.title', 'Statistics')}
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+            <BarChart2 className="text-indigo-600 dark:text-indigo-400" /> {tMode('stats.title', 'Statistics')}
           </h2>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {statCards.map(card => (
-              <div key={card.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-5 text-center">
+              <div key={card.label} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3 sm:p-5 text-center">
                 {card.label === tMode('stats.responseRate', 'Response Rate') ? (
                   <Tooltip text={t('tooltips.responseRate')} position="top">
                     <div className={`text-3xl font-black mb-1 ${card.color}`}>{card.value}</div>
@@ -975,26 +1007,26 @@ Rules:
                 ) : (
                   <div className={`text-3xl font-black mb-1 ${card.color}`}>{card.value}</div>
                 )}
-                <div className="text-sm text-gray-500">{card.label}</div>
+                <div className="text-sm text-gray-500 dark:text-gray-400">{card.label}</div>
               </div>
             ))}
           </div>
 
           {/* Application Journey card */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3 sm:p-6">
             <div className="flex items-center justify-between mb-1 gap-2">
-              <h3 className="font-bold text-gray-800">🔽 {tMode('stats.journey', 'Hiring Funnel')}</h3>
+              <h3 className="font-bold text-gray-800 dark:text-gray-100">🔽 {tMode('stats.journey', 'Hiring Funnel')}</h3>
               {avgDays !== null && (
-                <span className="text-xs text-gray-500 bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg whitespace-nowrap">
+                <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 px-2 py-1 rounded-lg whitespace-nowrap">
                   <span className="hidden sm:inline">{tMode('stats.avgDays', 'Avg. days from first to last interview')}: </span>
                   <span className="sm:hidden">{tMode('stats.avgDaysShort', 'Avg')}: </span>
-                  <span className="font-bold text-gray-700">{avgDays}d</span>
+                  <span className="font-bold text-gray-700 dark:text-gray-200">{avgDays}d</span>
                 </span>
               )}
             </div>
-            <p className="text-xs text-gray-400 mb-5">{tMode('stats.journeySubtitle', 'How many applications reached each stage')}</p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mb-5">{tMode('stats.journeySubtitle', 'How many applications reached each stage')}</p>
             {!hasJourneyData ? (
-              <div className="text-center text-gray-400 py-6 bg-gray-50 rounded-lg border border-dashed border-gray-200 text-sm">
+              <div className="text-center text-gray-400 dark:text-gray-500 py-6 bg-gray-50 dark:bg-gray-900 rounded-lg border border-dashed border-gray-200 dark:border-gray-700 text-sm">
                 {tMode('stats.noData', 'Add more to see patterns')}
               </div>
             ) : (
@@ -1010,13 +1042,13 @@ Rules:
                     <React.Fragment key={group.map(s => s.id).join('-')}>
                       {i > 0 && (
                         <div className="flex flex-col items-center mx-1">
-                          <span className="text-gray-400 text-lg leading-none">›</span>
+                          <span className="text-gray-400 dark:text-gray-500 text-lg leading-none">›</span>
                           {pct !== null && (
-                            <span className="text-[10px] text-gray-400 font-medium">{pct}%</span>
+                            <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium">{pct}%</span>
                           )}
                         </div>
                       )}
-                      <div className={`flex items-center gap-1 ${group.length > 1 ? 'p-1.5 rounded-xl border border-dashed border-gray-200 bg-gray-50/50' : ''}`}>
+                      <div className={`flex items-center gap-1 ${group.length > 1 ? 'p-1.5 rounded-xl border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/50' : ''}`}>
                         {group.map(stage => (
                           <div key={stage.id} className={`flex flex-col items-center px-3 py-2 rounded-lg border font-medium text-sm ${stage.color}`}>
                             <span className="font-bold">{stage.label}</span>
@@ -1032,43 +1064,43 @@ Rules:
             )}
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-6">
-            <h3 className="font-bold text-gray-800 mb-5">{tMode('stats.byStatus', 'By Status')}</h3>
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3 sm:p-6">
+            <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-5">{tMode('stats.byStatus', 'By Status')}</h3>
             <div className="space-y-3">
               {STATUSES.filter(s => (stats.byStatus[s.id] || 0) > 0).map(s => (
                 <div key={s.id} className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-20 sm:w-32 text-sm text-gray-600 flex-shrink-0 truncate">{tStatus(s.id)}</div>
-                  <div className="flex-1 bg-gray-100 rounded-full h-5 overflow-hidden">
+                  <div className="w-20 sm:w-32 text-sm text-gray-600 dark:text-gray-300 flex-shrink-0 truncate">{tStatus(s.id)}</div>
+                  <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-5 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${s.color.split(' ')[0]}`}
                       style={{ width: `${((stats.byStatus[s.id] || 0) / maxCount) * 100}%` }}
                     />
                   </div>
-                  <div className="w-6 text-sm font-bold text-gray-700 text-right">{stats.byStatus[s.id] || 0}</div>
+                  <div className="w-6 text-sm font-bold text-gray-700 dark:text-gray-200 text-right">{stats.byStatus[s.id] || 0}</div>
                 </div>
               ))}
             </div>
           </div>
 
           {upcomingEvents.length > 0 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <Calendar size={18} className="text-orange-500" />
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6">
+              <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">
+                <Calendar size={18} className="text-orange-500 dark:text-orange-400" />
                 {tMode('stats.upcoming', 'Upcoming — Next 14 Days')}
               </h3>
               <div className="space-y-3">
                 {upcomingEvents.map((event) => {
                   const days = getDaysUntil(event.date);
                   return (
-                    <div key={`${event.companyName}-${event.date}`} className="flex items-center gap-4 p-3 bg-orange-50 rounded-lg border border-orange-100">
-                      <div className={`text-center px-3 py-1 rounded-lg font-bold text-sm flex-shrink-0 min-w-[48px] ${days === 0 ? 'bg-red-500 text-white' : days <= 2 ? 'bg-orange-500 text-white' : 'bg-blue-100 text-blue-700'}`}>
+                    <div key={`${event.companyName}-${event.date}`} className="flex items-center gap-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-100 dark:border-orange-900">
+                      <div className={`text-center px-3 py-1 rounded-lg font-bold text-sm flex-shrink-0 min-w-[48px] ${days === 0 ? 'bg-red-500 text-white' : days <= 2 ? 'bg-orange-500 text-white' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'}`}>
                         {days === 0 ? tMode('stats.today', 'Today') : `+${days}d`}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-bold text-gray-800 truncate">{safeStr(event.companyName)}</div>
-                        <div className="text-sm text-gray-600 truncate">{event.eventType === 'interview' ? (event.type ? tInterviewType(event.type) : '') : safeStr(event.task)}</div>
+                        <div className="font-bold text-gray-800 dark:text-gray-100 truncate">{safeStr(event.companyName)}</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-300 truncate">{event.eventType === 'interview' ? (event.type ? tInterviewType(event.type) : '') : safeStr(event.task)}</div>
                       </div>
-                      <div className="text-sm text-gray-400 flex-shrink-0">{formatDate(event.date)}</div>
+                      <div className="text-sm text-gray-400 dark:text-gray-500 flex-shrink-0">{formatDate(event.date)}</div>
                     </div>
                   );
                 })}
@@ -1083,7 +1115,7 @@ Rules:
   };
 
   return (
-    <div className="flex flex-col h-dvh bg-gray-50 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="flex flex-col h-dvh bg-gray-50 dark:bg-gray-900 font-sans" dir={isRTL ? 'rtl' : 'ltr'}>
       <UpdateBanner />
       {toastMessage && (
         <div role="status" aria-live="polite" className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-green-600 text-white px-6 py-3 rounded-full shadow-lg font-bold">
@@ -1117,7 +1149,7 @@ Rules:
           </div>
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-            <button onClick={openNewForm} className={`flex items-center gap-1.5 bg-white ${isRecruiter ? 'text-yellow-700 hover:bg-yellow-50 active:bg-yellow-100' : 'text-indigo-700 hover:bg-blue-50 active:bg-blue-100'} px-2 sm:px-4 py-2 rounded-lg font-bold shadow-sm transition-colors text-xs sm:text-sm min-h-[40px]`}>
+            <button onClick={openNewForm} className={`flex items-center gap-1.5 bg-white dark:bg-gray-800 ${isRecruiter ? 'text-yellow-700 dark:text-yellow-300 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 active:bg-yellow-100 dark:active:bg-yellow-900/50' : 'text-indigo-700 dark:text-indigo-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 active:bg-blue-100 dark:active:bg-blue-900/50'} px-2 sm:px-4 py-2 rounded-lg font-bold shadow-sm transition-colors text-xs sm:text-sm min-h-[40px]`}>
               <Plus size={16} className="shrink-0" />
               <span className="shrink-0">{tMode('header.addCompany')}</span>
             </button>
@@ -1174,7 +1206,7 @@ Rules:
               <button
                 type="button"
                 onClick={() => runInstall(t)}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm min-h-[40px] transition-colors hover:bg-blue-50 active:bg-blue-100 shrink-0"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 shadow-sm min-h-[40px] transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/30 active:bg-blue-100 dark:active:bg-blue-900/50 shrink-0"
                 title={t('header.installApp')}
               >
                 <Smartphone size={16} className="shrink-0" />
@@ -1184,6 +1216,7 @@ Rules:
 
             {/* Desktop controls */}
             <LanguageSwitcher accentClassName="text-blue-100" />
+            <ThemeToggle accentClassName="text-blue-100" />
 
             <div className="hidden md:flex bg-white/10 rounded-lg p-1">
               <button onClick={handleExport} title={t('header.downloadTooltip')} className="p-2 bg-green-500/20 hover:bg-green-500/40 rounded text-white transition-colors border border-green-400/30">
@@ -1240,40 +1273,41 @@ Rules:
               {mobileMenuOpen && (
                 <MobileOverflowMenu isRTL={isRTL} onClose={() => setMobileMenuOpen(false)}>
                   <LanguageSwitcher variant="mobile" onSelect={() => setMobileMenuOpen(false)} />
+                  <ThemeToggle variant="mobile" />
                   {user && (
-                    <button onClick={() => { syncNow(); setMobileMenuOpen(false); }} disabled={syncing} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50">
-                      <RefreshCw size={16} className={`text-blue-500 ${syncing ? 'animate-spin' : ''}`} /> {t('header.syncNow')}
+                    <button onClick={() => { syncNow(); setMobileMenuOpen(false); }} disabled={syncing} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700 disabled:opacity-50">
+                      <RefreshCw size={16} className={`text-blue-500 dark:text-blue-400 ${syncing ? 'animate-spin' : ''}`} /> {t('header.syncNow')}
                     </button>
                   )}
-                  <button onClick={() => { handleExport(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-                    <Download size={16} className="text-green-600" /> {t('header.downloadTooltip')}
+                  <button onClick={() => { handleExport(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
+                    <Download size={16} className="text-green-600 dark:text-green-400" /> {t('header.downloadTooltip')}
                   </button>
-                  <button onClick={() => { handleExportCsv(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-                    <FileSpreadsheet size={16} className="text-emerald-600" /> {t('header.downloadCsvTooltip', 'Download as CSV (for spreadsheets)')}
+                  <button onClick={() => { handleExportCsv(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
+                    <FileSpreadsheet size={16} className="text-emerald-600 dark:text-emerald-400" /> {t('header.downloadCsvTooltip', 'Download as CSV (for spreadsheets)')}
                   </button>
-                  <label className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100 cursor-pointer">
-                    <Upload size={16} className="text-blue-600" /> {t('header.uploadTooltip')}
+                  <label className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700 cursor-pointer">
+                    <Upload size={16} className="text-blue-600 dark:text-blue-400" /> {t('header.uploadTooltip')}
                     <input type="file" accept=".json" onChange={e => { handleImport(e); setMobileMenuOpen(false); }} className="hidden" />
                   </label>
-                  <button type="button" data-testid="open-templates" onClick={() => { setShowTemplates(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
+                  <button type="button" data-testid="open-templates" onClick={() => { setShowTemplates(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
                     <span>📚</span> {t('templates.title', 'Interview Templates')}
                   </button>
-                  <button onClick={() => { setShowAIFinder(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
+                  <button onClick={() => { setShowAIFinder(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
                     <span>{isRecruiter ? '👥' : '🔍'}</span> {isRecruiter ? t('ai.findCandidates', 'Find Candidates') : t('ai.findJobs', 'Find Jobs')}
                   </button>
-                  <button onClick={() => { setShowAISettings(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-                    <Settings size={16} className="text-gray-500" /> {t('header.aiSettings', 'AI Settings')}
+                  <button onClick={() => { setShowAISettings(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
+                    <Settings size={16} className="text-gray-500 dark:text-gray-400" /> {t('header.aiSettings', 'AI Settings')}
                   </button>
-                  <button onClick={() => { setShowOnboarding(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
+                  <button onClick={() => { setShowOnboarding(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
                     <span>💡</span> {tMode('board.viewTutorial', 'View Tutorial')}
                   </button>
                   {canInstall && (
                     <button
                       type="button"
                       onClick={() => { runInstall(t); setMobileMenuOpen(false); }}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-indigo-700 hover:bg-indigo-50 active:bg-indigo-100 border-t border-gray-100"
+                      className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 active:bg-indigo-100 dark:active:bg-indigo-900/50 border-t border-gray-100 dark:border-gray-700"
                     >
-                      <Smartphone size={16} className="text-indigo-600" /> {t('header.installApp')}
+                      <Smartphone size={16} className="text-indigo-600 dark:text-indigo-400" /> {t('header.installApp')}
                     </button>
                   )}
                 </MobileOverflowMenu>
@@ -1300,7 +1334,7 @@ Rules:
             <button
               key={key}
               onClick={() => navigateTo(key)}
-              className={`px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-t-lg font-medium flex items-center gap-0.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-[10px] sm:text-sm min-h-[34px] sm:min-h-[44px] touch-manipulation ${activeTab === key ? 'bg-gray-50 text-indigo-800' : 'bg-white/10 text-blue-100 hover:bg-white/20 active:bg-white/25'}`}
+              className={`px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-t-lg font-medium flex items-center gap-0.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-[10px] sm:text-sm min-h-[34px] sm:min-h-[44px] touch-manipulation ${activeTab === key ? 'bg-gray-50 dark:bg-gray-900 text-indigo-800 dark:text-indigo-200' : 'bg-white/10 text-blue-100 hover:bg-white/20 active:bg-white/25'}`}
             >
               <span className="hidden sm:inline-flex shrink-0">{icon}</span>
               <span className="shrink-0">{t(`tabs.${key}`, key)}</span>
@@ -1327,8 +1361,8 @@ Rules:
 
       {activeTab === 'list' && (
         <div className="flex flex-1 overflow-hidden">
-          <div className={`w-full md:w-1/3 lg:w-1/4 flex-shrink-0 bg-white ${isRTL ? 'border-l' : 'border-r'} border-gray-200 flex-col ${selectedId || isEditing ? 'hidden md:flex' : 'flex'}`}>
-            <div className="p-4 border-b border-gray-100 bg-gray-50">
+          <div className={`w-full md:w-1/3 lg:w-1/4 flex-shrink-0 bg-white dark:bg-gray-800 ${isRTL ? 'border-l' : 'border-r'} border-gray-200 dark:border-gray-700 flex-col ${selectedId || isEditing ? 'hidden md:flex' : 'flex'}`}>
+            <div className="p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
               <SearchFilter
                 onSearch={setSearchText}
                 onFilterChange={setFilterStatuses}
@@ -1340,7 +1374,7 @@ Rules:
 
             <div className="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
               {filteredCompanies.length === 0 ? (
-                <div className="p-6 text-center text-gray-500 text-sm">{tMode('list.noResults')}</div>
+                <div className="p-6 text-center text-gray-500 dark:text-gray-400 text-sm">{tMode('list.noResults')}</div>
               ) : (
                 <>
                   {filteredCompanies.slice(0, visibleCount).map(company => {
@@ -1356,7 +1390,7 @@ Rules:
                         onClick={() => selectCompany(company)}
                         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCompany(company); } }}
                         style={company.cardColor ? { backgroundColor: company.cardColor } : undefined}
-                        className={`p-3 sm:p-4 min-h-[56px] rounded-xl cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${company.cardColor ? 'border' : ''} ${isSelected ? 'border-indigo-200 shadow-sm border ring-1 ring-indigo-500' : company.cardColor ? 'border-black/5' : 'hover:bg-gray-50 active:bg-gray-100 border border-transparent'} ${isSelected && !company.cardColor ? 'bg-indigo-50' : ''} ${isChecked ? 'ring-1 ring-purple-400' : ''}`}
+                        className={`p-3 sm:p-4 min-h-[56px] rounded-xl cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 ${company.cardColor ? 'border' : ''} ${isSelected ? 'border-indigo-200 dark:border-indigo-800 shadow-sm border ring-1 ring-indigo-500' : company.cardColor ? 'border-black/5' : 'hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700 border border-transparent'} ${isSelected && !company.cardColor ? 'bg-indigo-50 dark:bg-indigo-900/20' : ''} ${isChecked ? 'ring-1 ring-purple-400' : ''}`}
                       >
                         <div className="flex items-center gap-3">
                           <input
@@ -1364,7 +1398,7 @@ Rules:
                             checked={isChecked}
                             onClick={(e) => e.stopPropagation()}
                             onChange={() => toggleItemSelected(company.id)}
-                            className="w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500 flex-shrink-0"
+                            className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-purple-600 dark:text-purple-400 focus:ring-purple-500 flex-shrink-0"
                             aria-label={tMode('list.selectItem', 'Select item')}
                           />
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0 ${getAvatarColor(company.name)}`}>
@@ -1372,22 +1406,22 @@ Rules:
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-start">
-                              <h3 className="font-bold text-gray-900 truncate">{safeStr(company.name)}</h3>
+                              <h3 className="font-bold text-gray-900 dark:text-gray-100 truncate">{safeStr(company.name)}</h3>
                               {priorityInfo && <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${priorityInfo.color}`}></div>}
                             </div>
-                            <p className="text-sm text-gray-600 truncate">{safeStr(company.role)}</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-300 truncate">{safeStr(company.role)}</p>
                             <div className="mt-1.5 flex flex-wrap gap-1">
-                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${statusInfo?.color || 'bg-gray-100 border-gray-200'}`}>
+                              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${statusInfo?.color || 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-700'}`}>
                                 {statusInfo ? tStatus(statusInfo.id) : tStatus('unknown')}
                               </span>
                               {company.companySector && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600 font-medium">{safeStr(company.companySector)}</span>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 text-blue-600 dark:text-blue-400 font-medium">{safeStr(company.companySector)}</span>
                               )}
                               {company.companySize && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 border border-gray-200 text-gray-500 font-medium">👥 {safeStr(company.companySize)}</span>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 font-medium">👥 {safeStr(company.companySize)}</span>
                               )}
                               {company.applicationSource && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-50 border border-purple-100 text-purple-600 font-medium">{t(`applicationSource.${company.applicationSource}`, company.applicationSource.replace(/_/g, ' '))}</span>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-900 text-purple-600 dark:text-purple-400 font-medium">{t(`applicationSource.${company.applicationSource}`, company.applicationSource.replace(/_/g, ' '))}</span>
                               )}
                             </div>
                           </div>
@@ -1398,7 +1432,7 @@ Rules:
                   {visibleCount < filteredCompanies.length && (
                     <button
                       onClick={() => setVisibleCount(n => n + 25)}
-                      className="w-full py-2 text-sm text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-xl transition-colors font-medium"
+                      className="w-full py-2 text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl transition-colors font-medium"
                     >
                       {tMode('list.loadMore', 'Load more')} ({filteredCompanies.length - visibleCount} {tMode('list.remaining', 'remaining')})
                     </button>
@@ -1418,10 +1452,10 @@ Rules:
             />
           </div>
 
-          <div className={`flex-1 flex-col bg-slate-50 overflow-y-auto relative custom-scrollbar ${!selectedId && !isEditing ? 'hidden md:flex' : 'flex'}`}>
+          <div className={`flex-1 flex-col bg-slate-50 dark:bg-slate-900 overflow-y-auto relative custom-scrollbar ${!selectedId && !isEditing ? 'hidden md:flex' : 'flex'}`}>
             {(selectedId || isEditing) && (
-              <div className="md:hidden sticky top-0 bg-white/90 backdrop-blur-sm p-3 border-b border-gray-200 z-10">
-                <button onClick={() => { setSelectedId(null); setIsEditing(false); }} className="flex items-center gap-2 text-indigo-600 font-bold">
+              <div className="md:hidden sticky top-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-3 border-b border-gray-200 dark:border-gray-700 z-10">
+                <button onClick={() => { setSelectedId(null); setIsEditing(false); }} className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-bold">
                   <BackArrow size={18} /> {tMode('list.backToList')}
                 </button>
               </div>
@@ -1429,36 +1463,36 @@ Rules:
 
             {isEditing ? (
               <div className="p-6 max-w-4xl mx-auto w-full pb-20">
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-                  <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-                    <h2 className="text-2xl font-bold text-gray-800">
+                <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                  <div className="flex justify-between items-center mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
+                    <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
                       {formData.id ? tMode('form.editTitle') : tMode('form.addTitle')}
                     </h2>
                     <div className="flex gap-2">
-                      <button onClick={() => { setIsEditing(false); if (!formData.id) setSelectedId(null); }} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition">{tMode('form.cancel')}</button>
+                      <button onClick={() => { setIsEditing(false); if (!formData.id) setSelectedId(null); }} className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition">{tMode('form.cancel')}</button>
                       <button onClick={handleSave} className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-sm transition">{tMode('form.save')}</button>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <div>
-                      <label htmlFor="company-form-name" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.companyName')}</label>
-                      <input id="company-form-name" type="text" value={safeStr(formData.name)} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                      <label htmlFor="company-form-name" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.companyName')}</label>
+                      <input id="company-form-name" type="text" value={safeStr(formData.name)} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full p-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500" />
                     </div>
                     <div>
-                      <label htmlFor="company-form-role" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.role')}</label>
-                      <input id="company-form-role" type="text" value={safeStr(formData.role)} onChange={e => setFormData({...formData, role: e.target.value})} className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" />
+                      <label htmlFor="company-form-role" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.role')}</label>
+                      <input id="company-form-role" type="text" value={safeStr(formData.role)} onChange={e => setFormData({...formData, role: e.target.value})} className="w-full p-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500" />
                     </div>
                     <div>
-                      <label htmlFor="company-form-status" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.processStatus')}</label>
-                      <select id="company-form-status" value={formData.status || 'applied'} onChange={e => setFormData({...formData, status: e.target.value})} className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white">
+                      <label htmlFor="company-form-status" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.processStatus')}</label>
+                      <select id="company-form-status" value={formData.status || 'applied'} onChange={e => setFormData({...formData, status: e.target.value})} className="w-full p-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-800">
                         {STATUSES.map(s => <option key={s.id} value={s.id}>{tStatus(s.id)}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="company-form-priority" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.priority')}</label>
+                      <label htmlFor="company-form-priority" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.priority')}</label>
                       <Tooltip text={t('tooltips.priority')} position="top">
-                        <select id="company-form-priority" value={formData.priority || 'medium'} onChange={e => setFormData({...formData, priority: e.target.value})} className="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white">
+                        <select id="company-form-priority" value={formData.priority || 'medium'} onChange={e => setFormData({...formData, priority: e.target.value})} className="w-full p-2.5 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-800">
                           {PRIORITIES.map(p => <option key={p.id} value={p.id}>{t(`priority.${p.id}`)}</option>)}
                         </select>
                       </Tooltip>
@@ -1466,7 +1500,7 @@ Rules:
                   </div>
 
                   <div className="mb-8">
-                    <label className="block text-sm font-bold text-gray-700 mb-2">{tMode('form.cardColor', 'Card Color')}</label>
+                    <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">{tMode('form.cardColor', 'Card Color')}</label>
                     <CardColorPicker
                       value={formData.cardColor || ''}
                       onChange={(color) => setFormData({ ...formData, cardColor: color })}
@@ -1474,34 +1508,34 @@ Rules:
                     />
                   </div>
 
-                  <div className="bg-gray-50 p-5 rounded-xl border border-gray-100 mb-8">
-                    <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2"><Globe size={18} /> {tMode('form.linksSection')}</h3>
+                  <div className="bg-gray-50 dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-700 mb-8">
+                    <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2"><Globe size={18} /> {tMode('form.linksSection')}</h3>
                     {isRecruiter ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        <input type="text" placeholder={tMode('form.linkedinCandidatePlaceholder')} value={safeStr(formData.linkedinCandidate)} onChange={e => setFormData({...formData, linkedinCandidate: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
-                        <input type="text" placeholder={tMode('form.locationPlaceholder')} value={safeStr(formData.location)} onChange={e => setFormData({...formData, location: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
-                        <input type="text" placeholder={tMode('form.currentRolePlaceholder')} value={safeStr(formData.currentRole)} onChange={e => setFormData({...formData, currentRole: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
-                        <input type="text" placeholder={tMode('form.expectedSalaryPlaceholder')} value={safeStr(formData.expectedSalary)} onChange={e => setFormData({...formData, expectedSalary: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
-                        <input type="text" placeholder={tMode('form.sourcePlaceholder')} value={safeStr(formData.source)} onChange={e => setFormData({...formData, source: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md md:col-span-2" />
+                        <input type="text" placeholder={tMode('form.linkedinCandidatePlaceholder')} value={safeStr(formData.linkedinCandidate)} onChange={e => setFormData({...formData, linkedinCandidate: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
+                        <input type="text" placeholder={tMode('form.locationPlaceholder')} value={safeStr(formData.location)} onChange={e => setFormData({...formData, location: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
+                        <input type="text" placeholder={tMode('form.currentRolePlaceholder')} value={safeStr(formData.currentRole)} onChange={e => setFormData({...formData, currentRole: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
+                        <input type="text" placeholder={tMode('form.expectedSalaryPlaceholder')} value={safeStr(formData.expectedSalary)} onChange={e => setFormData({...formData, expectedSalary: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
+                        <input type="text" placeholder={tMode('form.sourcePlaceholder')} value={safeStr(formData.source)} onChange={e => setFormData({...formData, source: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md md:col-span-2" />
                       </div>
                     ) : (
                       <>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                          <input type="text" placeholder={tMode('form.websitePlaceholder')} value={safeStr(formData.website)} onChange={e => setFormData({...formData, website: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
-                          <input type="text" placeholder={tMode('form.linkedinPlaceholder')} value={safeStr(formData.linkedinCompany)} onChange={e => setFormData({...formData, linkedinCompany: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
-                          <input type="text" placeholder={tMode('form.locationPlaceholder')} value={safeStr(formData.location)} onChange={e => setFormData({...formData, location: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
+                          <input type="text" placeholder={tMode('form.websitePlaceholder')} value={safeStr(formData.website)} onChange={e => setFormData({...formData, website: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
+                          <input type="text" placeholder={tMode('form.linkedinPlaceholder')} value={safeStr(formData.linkedinCompany)} onChange={e => setFormData({...formData, linkedinCompany: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
+                          <input type="text" placeholder={tMode('form.locationPlaceholder')} value={safeStr(formData.location)} onChange={e => setFormData({...formData, location: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
                         </div>
-                        <textarea placeholder={tMode('form.descriptionPlaceholder')} value={safeStr(formData.description)} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md h-20 resize-none"></textarea>
+                        <textarea placeholder={tMode('form.descriptionPlaceholder')} value={safeStr(formData.description)} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md h-20 resize-none"></textarea>
                       </>
                     )}
                   </div>
 
-                  <div className="bg-gray-50 p-5 rounded-xl border border-gray-100 mb-8">
-                    <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">🏢 {t('form.companyDetailsSection', 'Company Details')}</h3>
+                  <div className="bg-gray-50 dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-700 mb-8">
+                    <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2">🏢 {t('form.companyDetailsSection', 'Company Details')}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <label htmlFor="company-form-size" className="block text-xs font-semibold text-gray-500 mb-1">{t('form.companySize', 'Company Size')}</label>
-                        <select id="company-form-size" value={formData.companySize || ''} onChange={e => setFormData({...formData, companySize: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white">
+                        <label htmlFor="company-form-size" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{t('form.companySize', 'Company Size')}</label>
+                        <select id="company-form-size" value={formData.companySize || ''} onChange={e => setFormData({...formData, companySize: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800">
                           <option value="">—</option>
                           <option value="1-10">1–10</option>
                           <option value="11-50">11–50</option>
@@ -1513,12 +1547,12 @@ Rules:
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="company-form-sector" className="block text-xs font-semibold text-gray-500 mb-1">{t('form.companySector', 'Sector')}</label>
-                        <input id="company-form-sector" type="text" placeholder={t('form.companySectorPlaceholder', 'e.g. FinTech, HealthTech…')} value={safeStr(formData.companySector)} onChange={e => setFormData({...formData, companySector: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md" />
+                        <label htmlFor="company-form-sector" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{t('form.companySector', 'Sector')}</label>
+                        <input id="company-form-sector" type="text" placeholder={t('form.companySectorPlaceholder', 'e.g. FinTech, HealthTech…')} value={safeStr(formData.companySector)} onChange={e => setFormData({...formData, companySector: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md" />
                       </div>
                       <div>
-                        <label htmlFor="company-form-app-source" className="block text-xs font-semibold text-gray-500 mb-1">{t('form.applicationSource', 'How did I start?')}</label>
-                        <select id="company-form-app-source" value={formData.applicationSource || ''} onChange={e => setFormData({...formData, applicationSource: e.target.value})} className="w-full p-2 text-sm border border-gray-300 rounded-md bg-white">
+                        <label htmlFor="company-form-app-source" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{t('form.applicationSource', 'How did I start?')}</label>
+                        <select id="company-form-app-source" value={formData.applicationSource || ''} onChange={e => setFormData({...formData, applicationSource: e.target.value})} className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800">
                           <option value="">—</option>
                           <option value="me_linkedin">{t('applicationSource.me_linkedin', 'Me → LinkedIn')}</option>
                           <option value="me_job_search">{t('applicationSource.me_job_search', 'Me → Job Board')}</option>
@@ -1535,19 +1569,19 @@ Rules:
 
                   <div className="mb-8">
                     <div className="flex justify-between items-center mb-4">
-                      <h3 className="font-bold text-gray-800 flex items-center gap-2"><User size={18} /> {tMode('form.interviews')}</h3>
+                      <h3 className="font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2"><User size={18} /> {tMode('form.interviews')}</h3>
                       <button
                         onClick={() => setFormData({...formData, interviews: [...(formData.interviews || []), { type: 'Intro Call / HR', date: '', interviewer: '', summary: '' }]})}
-                        className="text-sm text-indigo-600 font-bold flex items-center gap-1 hover:text-indigo-800"
+                        className="text-sm text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1 hover:text-indigo-800 dark:hover:text-indigo-200"
                       >
                         <Plus size={16} /> {tMode('form.addInterview')}
                       </button>
                     </div>
                     {(formData.interviews || []).map((interview, index) => (
-                      <div key={index} className="bg-white p-4 border border-gray-200 rounded-lg mb-3 shadow-sm relative">
+                      <div key={index} className="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg mb-3 shadow-sm relative">
                         <button
                           onClick={() => { const a = [...formData.interviews]; a.splice(index, 1); setFormData({...formData, interviews: a}); }}
-                          className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} text-gray-400 hover:text-red-500`}
+                          className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400`}
                         >
                           <Trash2 size={16} />
                         </button>
@@ -1555,7 +1589,7 @@ Rules:
                           <select
                             value={safeStr(interview.type)}
                             onChange={e => { const a = [...formData.interviews]; a[index] = { ...a[index], type: e.target.value }; setFormData({...formData, interviews: a}); }}
-                            className="w-full p-2 text-sm border rounded bg-white"
+                            className="w-full p-2 text-sm border rounded bg-white dark:bg-gray-800"
                           >
                             <option value="" disabled>{tMode('form.selectInterviewType')}</option>
                             {INTERVIEW_TYPE_KEYS.map(key => <option key={key} value={key}>{tInterviewType(key)}</option>)}
@@ -1570,29 +1604,29 @@ Rules:
                   </div>
 
                   {rejectedStatuses.includes(formData.status) && (
-                    <div className="mb-8 bg-red-50 p-5 rounded-xl border border-red-100">
-                      <h3 className="font-bold text-red-800 mb-4 flex items-center gap-2">
+                    <div className="mb-8 bg-red-50 dark:bg-red-900/20 p-5 rounded-xl border border-red-100 dark:border-red-900">
+                      <h3 className="font-bold text-red-800 dark:text-red-200 mb-4 flex items-center gap-2">
                         <AlertTriangle size={18} /> {tMode('form.rejectionTitle', 'Rejection Details')}
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <label htmlFor="company-form-rejection-date" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.rejectionDate', 'Rejection Date')}</label>
+                          <label htmlFor="company-form-rejection-date" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.rejectionDate', 'Rejection Date')}</label>
                           <input
                             id="company-form-rejection-date"
                             type="date"
                             dir="ltr"
                             value={safeStr(formData.rejection?.date)}
                             onChange={e => setFormData({...formData, rejection: {...(formData.rejection || {}), date: e.target.value}})}
-                            className="w-full p-2.5 border border-red-200 rounded-lg focus:ring-2 focus:ring-red-400 bg-white"
+                            className="w-full p-2.5 border border-red-200 dark:border-red-800 rounded-lg focus:ring-2 focus:ring-red-400 bg-white dark:bg-gray-800"
                           />
                         </div>
                         <div>
-                          <label htmlFor="company-form-rejection-method" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.rejectionMethod', 'How Were You Notified')}</label>
+                          <label htmlFor="company-form-rejection-method" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.rejectionMethod', 'How Were You Notified')}</label>
                           <select
                             id="company-form-rejection-method"
                             value={safeStr(formData.rejection?.method)}
                             onChange={e => setFormData({...formData, rejection: {...(formData.rejection || {}), method: e.target.value}})}
-                            className="w-full p-2.5 border border-red-200 rounded-lg focus:ring-2 focus:ring-red-400 bg-white"
+                            className="w-full p-2.5 border border-red-200 dark:border-red-800 rounded-lg focus:ring-2 focus:ring-red-400 bg-white dark:bg-gray-800"
                           >
                             <option value="">{tMode('form.rejectionMethodSelect', 'Select...')}</option>
                             {REJECTION_METHOD_KEYS.map(key => <option key={key} value={key}>{t(`rejectionMethod.${key}`, key)}</option>)}
@@ -1600,12 +1634,12 @@ Rules:
                         </div>
                       </div>
                       <div>
-                        <label htmlFor="company-form-rejection-notes" className="block text-sm font-bold text-gray-700 mb-1">{tMode('form.rejectionNotes', 'Notes / Feedback')}</label>
+                        <label htmlFor="company-form-rejection-notes" className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">{tMode('form.rejectionNotes', 'Notes / Feedback')}</label>
                         <textarea
                           id="company-form-rejection-notes"
                           value={safeStr(formData.rejection?.notes)}
                           onChange={e => setFormData({...formData, rejection: {...(formData.rejection || {}), notes: e.target.value}})}
-                          className="w-full p-2.5 border border-red-200 rounded-lg focus:ring-2 focus:ring-red-400 h-20 resize-none"
+                          className="w-full p-2.5 border border-red-200 dark:border-red-800 rounded-lg focus:ring-2 focus:ring-red-400 h-20 resize-none"
                           placeholder={tMode('form.rejectionNotesPlaceholder', 'What was the feedback?')}
                         />
                       </div>
@@ -1613,8 +1647,8 @@ Rules:
                   )}
 
                   <div>
-                    <h3 className="font-bold text-gray-800 mb-2">{tMode('form.notes')}</h3>
-                    <textarea value={safeStr(formData.generalNotes)} onChange={e => setFormData({...formData, generalNotes: e.target.value})} className="w-full p-3 border border-gray-300 rounded-lg h-24 focus:ring-2 focus:ring-indigo-500" placeholder={tMode('form.notesPlaceholder')}></textarea>
+                    <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-2">{tMode('form.notes')}</h3>
+                    <textarea value={safeStr(formData.generalNotes)} onChange={e => setFormData({...formData, generalNotes: e.target.value})} className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg h-24 focus:ring-2 focus:ring-indigo-500" placeholder={tMode('form.notesPlaceholder')}></textarea>
                   </div>
                 </div>
               </div>
@@ -1630,17 +1664,17 @@ Rules:
                   const isRejected = rejectedStatuses.includes(company.status);
                   return (
                     <div>
-                      <div className={`p-8 border-b border-gray-200 ${bgColorClass}`}>
+                      <div className={`p-8 border-b border-gray-200 dark:border-gray-700 ${bgColorClass}`}>
                         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                           <div className="flex items-center gap-5">
                             <div className={`w-20 h-20 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shadow-md ${getAvatarColor(company.name)}`}>
                               {getInitials(company.name)}
                             </div>
                             <div>
-                              <h1 className="text-3xl font-bold text-gray-900 mb-1">{safeStr(company.name)}</h1>
-                              <p className="text-lg text-gray-700">{safeStr(company.role)}</p>
+                              <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-1">{safeStr(company.name)}</h1>
+                              <p className="text-lg text-gray-700 dark:text-gray-200">{safeStr(company.role)}</p>
                               <div className="mt-3 flex flex-wrap gap-2">
-                                <span className={`px-3 py-1 rounded-full text-sm font-bold border ${statusInfo?.color || 'bg-gray-100 border-gray-200'}`}>
+                                <span className={`px-3 py-1 rounded-full text-sm font-bold border ${statusInfo?.color || 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-700'}`}>
                                   {statusInfo ? tStatus(statusInfo.id) : tStatus('unknown')}
                                 </span>
                                 {priorityInfo && (
@@ -1649,22 +1683,22 @@ Rules:
                                   </span>
                                 )}
                                 {company.location && (
-                                  <span className="px-3 py-1 rounded-full text-sm bg-white border border-gray-200 text-gray-600 flex items-center gap-1">
+                                  <span className="px-3 py-1 rounded-full text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 flex items-center gap-1">
                                     <MapPin size={14} /> {safeStr(company.location)}
                                   </span>
                                 )}
                                 {company.companySize && (
-                                  <span className="px-3 py-1 rounded-full text-sm bg-white border border-gray-200 text-gray-600">
+                                  <span className="px-3 py-1 rounded-full text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
                                     👥 {safeStr(company.companySize)}
                                   </span>
                                 )}
                                 {company.companySector && (
-                                  <span className="px-3 py-1 rounded-full text-sm bg-white border border-gray-200 text-gray-600">
+                                  <span className="px-3 py-1 rounded-full text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
                                     🏢 {safeStr(company.companySector)}
                                   </span>
                                 )}
                                 {company.applicationSource && (
-                                  <span className="px-3 py-1 rounded-full text-sm bg-white border border-gray-200 text-gray-600">
+                                  <span className="px-3 py-1 rounded-full text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300">
                                     {t(`applicationSource.${company.applicationSource}`, company.applicationSource.replace(/_/g, ' '))}
                                   </span>
                                 )}
@@ -1673,16 +1707,16 @@ Rules:
                                 <div className="mt-3 flex flex-wrap items-center gap-1">
                                   {journeySteps.map((step, i) => (
                                     <React.Fragment key={i}>
-                                      <span className={`text-xs px-2 py-0.5 rounded font-bold ${isRejected ? 'bg-red-100 text-red-600' : 'bg-indigo-100 text-indigo-600'}`}>
+                                      <span className={`text-xs px-2 py-0.5 rounded font-bold ${isRejected ? 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400' : 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400'}`}>
                                         {tInterviewType(step)}
                                       </span>
-                                      {i < journeySteps.length - 1 && <span className="text-gray-400 text-xs">›</span>}
+                                      {i < journeySteps.length - 1 && <span className="text-gray-400 dark:text-gray-500 text-xs">›</span>}
                                     </React.Fragment>
                                   ))}
                                   {isRejected && (
                                     <>
-                                      <span className="text-gray-400 text-xs">›</span>
-                                      <span className="text-xs px-2 py-0.5 rounded font-bold bg-red-200 text-red-700">
+                                      <span className="text-gray-400 dark:text-gray-500 text-xs">›</span>
+                                      <span className="text-xs px-2 py-0.5 rounded font-bold bg-red-200 dark:bg-red-800/60 text-red-700 dark:text-red-300">
                                         {tStatus(company.status)}
                                       </span>
                                     </>
@@ -1692,27 +1726,27 @@ Rules:
                             </div>
                           </div>
                           <div className="flex gap-2">
-                            <button onClick={() => setIsEditing(true)} className="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition shadow-sm font-medium">
+                            <button onClick={() => setIsEditing(true)} className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition shadow-sm font-medium">
                               <Edit2 size={16} /> {tMode('detail.editDetails')}
                             </button>
-                            <button onClick={() => handleDelete(company.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg border border-transparent hover:border-red-100 transition" title={tMode('detail.deleteCompany')}>
+                            <button onClick={() => handleDelete(company.id)} className="p-2 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg border border-transparent hover:border-red-100 dark:hover:border-red-900 transition" title={tMode('detail.deleteCompany')}>
                               <Trash2 size={20} />
                             </button>
                           </div>
                         </div>
                         <div className="mt-6 flex flex-wrap gap-4">
                           {!isRecruiter && safeUrl(company.website) && (
-                            <a href={safeUrl(company.website)} target="_blank" rel="noreferrer noopener" className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm bg-white/50 px-3 py-1 rounded-md">
+                            <a href={safeUrl(company.website)} target="_blank" rel="noreferrer noopener" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 flex items-center gap-1 text-sm bg-white/50 dark:bg-gray-800/50 px-3 py-1 rounded-md">
                               <Globe size={14} /> {tMode('detail.companyWebsite')}
                             </a>
                           )}
                           {!isRecruiter && safeUrl(company.linkedinCompany) && (
-                            <a href={safeUrl(company.linkedinCompany)} target="_blank" rel="noreferrer noopener" className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm bg-white/50 px-3 py-1 rounded-md">
+                            <a href={safeUrl(company.linkedinCompany)} target="_blank" rel="noreferrer noopener" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 flex items-center gap-1 text-sm bg-white/50 dark:bg-gray-800/50 px-3 py-1 rounded-md">
                               <Linkedin size={14} /> {tMode('detail.companyLinkedin')}
                             </a>
                           )}
                           {isRecruiter && safeUrl(company.linkedinCandidate) && (
-                            <a href={safeUrl(company.linkedinCandidate)} target="_blank" rel="noreferrer noopener" className="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm bg-white/50 px-3 py-1 rounded-md">
+                            <a href={safeUrl(company.linkedinCandidate)} target="_blank" rel="noreferrer noopener" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 flex items-center gap-1 text-sm bg-white/50 dark:bg-gray-800/50 px-3 py-1 rounded-md">
                               <Linkedin size={14} /> {tMode('detail.candidateLinkedin')}
                             </a>
                           )}
@@ -1722,76 +1756,76 @@ Rules:
                       <div className="p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="space-y-6">
                           {!isRecruiter && (company.description || company.products) && (
-                            <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                              <h3 className="font-bold text-gray-800 mb-3 text-lg border-b pb-2">{tMode('detail.aboutTitle')}</h3>
+                            <div className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                              <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3 text-lg border-b pb-2">{tMode('detail.aboutTitle')}</h3>
                               {company.description && (
                                 <div className="mb-4">
-                                  <h4 className="text-sm font-bold text-gray-500 mb-1">{tMode('detail.whatTheyDo')}</h4>
-                                  <p className="text-gray-700 text-sm leading-relaxed">{safeStr(company.description)}</p>
+                                  <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-1">{tMode('detail.whatTheyDo')}</h4>
+                                  <p className="text-gray-700 dark:text-gray-200 text-sm leading-relaxed">{safeStr(company.description)}</p>
                                 </div>
                               )}
                               {company.products && (
                                 <div>
-                                  <h4 className="text-sm font-bold text-gray-500 mb-1">{tMode('detail.products')}</h4>
-                                  <p className="text-gray-700 text-sm leading-relaxed">{safeStr(company.products)}</p>
+                                  <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-1">{tMode('detail.products')}</h4>
+                                  <p className="text-gray-700 dark:text-gray-200 text-sm leading-relaxed">{safeStr(company.products)}</p>
                                 </div>
                               )}
                             </div>
                           )}
 
                           {isRecruiter && (company.currentRole || company.expectedSalary || company.source) && (
-                            <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                              <h3 className="font-bold text-gray-800 mb-3 text-lg border-b pb-2">{tMode('detail.candidateInfo')}</h3>
+                            <div className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                              <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3 text-lg border-b pb-2">{tMode('detail.candidateInfo')}</h3>
                               {company.currentRole && (
                                 <div className="mb-3">
-                                  <h4 className="text-sm font-bold text-gray-500 mb-1">{tMode('form.currentRolePlaceholder')}</h4>
-                                  <p className="text-gray-700 text-sm">{safeStr(company.currentRole)}</p>
+                                  <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-1">{tMode('form.currentRolePlaceholder')}</h4>
+                                  <p className="text-gray-700 dark:text-gray-200 text-sm">{safeStr(company.currentRole)}</p>
                                 </div>
                               )}
                               {company.expectedSalary && (
                                 <div className="mb-3">
-                                  <h4 className="text-sm font-bold text-gray-500 mb-1">{tMode('form.expectedSalaryPlaceholder')}</h4>
-                                  <p className="text-gray-700 text-sm">{safeStr(company.expectedSalary)}</p>
+                                  <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-1">{tMode('form.expectedSalaryPlaceholder')}</h4>
+                                  <p className="text-gray-700 dark:text-gray-200 text-sm">{safeStr(company.expectedSalary)}</p>
                                 </div>
                               )}
                               {company.source && (
                                 <div>
-                                  <h4 className="text-sm font-bold text-gray-500 mb-1">{tMode('form.sourcePlaceholder')}</h4>
-                                  <p className="text-gray-700 text-sm">{safeStr(company.source)}</p>
+                                  <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-1">{tMode('form.sourcePlaceholder')}</h4>
+                                  <p className="text-gray-700 dark:text-gray-200 text-sm">{safeStr(company.source)}</p>
                                 </div>
                               )}
                             </div>
                           )}
 
                           {isRejected && company.rejection && (company.rejection.date || company.rejection.method || company.rejection.notes) && (
-                            <div className="bg-red-50 p-5 rounded-xl shadow-sm border border-red-100">
+                            <div className="bg-red-50 dark:bg-red-900/20 p-5 rounded-xl shadow-sm border border-red-100 dark:border-red-900">
                               <div className="flex items-center justify-between mb-3">
-                                <h3 className="font-bold text-red-800 flex items-center gap-2">
+                                <h3 className="font-bold text-red-800 dark:text-red-200 flex items-center gap-2">
                                   <AlertTriangle size={18} /> {tMode('detail.rejectionTitle', 'Rejection Details')}
                                 </h3>
                                 {!isRecruiter && (
                                 <button
                                   onClick={() => setRejectionCompany(company)}
-                                  className="text-xs px-3 py-1.5 bg-white border border-red-200 text-red-700 rounded-lg hover:bg-red-50 font-medium transition-colors flex items-center gap-1"
+                                  className="text-xs px-3 py-1.5 bg-white dark:bg-gray-800 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 font-medium transition-colors flex items-center gap-1"
                                 >
                                   ✨ {tMode('detail.analyzeRejection', 'Analyze with AI')}
                                 </button>
                                 )}
                               </div>
                               {company.rejection.date && (
-                                <div className="mb-2 text-sm text-gray-700">
-                                  <span className="font-bold text-gray-500">{t('form.rejectionDate', 'Date')}: </span>
+                                <div className="mb-2 text-sm text-gray-700 dark:text-gray-200">
+                                  <span className="font-bold text-gray-500 dark:text-gray-400">{t('form.rejectionDate', 'Date')}: </span>
                                   {formatDate(company.rejection.date)}
                                 </div>
                               )}
                               {company.rejection.method && (
-                                <div className="mb-2 text-sm text-gray-700">
-                                  <span className="font-bold text-gray-500">{t('form.rejectionMethod', 'How')}: </span>
+                                <div className="mb-2 text-sm text-gray-700 dark:text-gray-200">
+                                  <span className="font-bold text-gray-500 dark:text-gray-400">{t('form.rejectionMethod', 'How')}: </span>
                                   {t(`rejectionMethod.${company.rejection.method}`, company.rejection.method)}
                                 </div>
                               )}
                               {company.rejection.notes && (
-                                <div className="mt-3 text-sm text-gray-700 bg-white p-3 rounded-lg border border-red-100 whitespace-pre-wrap">
+                                <div className="mt-3 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 p-3 rounded-lg border border-red-100 dark:border-red-900 whitespace-pre-wrap">
                                   {safeStr(company.rejection.notes)}
                                 </div>
                               )}
@@ -1799,47 +1833,47 @@ Rules:
                           )}
 
                           {company.generalNotes && (
-                            <div className="bg-yellow-50 p-5 rounded-xl shadow-sm border border-yellow-100">
-                              <h3 className="font-bold text-yellow-800 mb-2 flex items-center gap-2">
+                            <div className="bg-yellow-50 dark:bg-yellow-900/20 p-5 rounded-xl shadow-sm border border-yellow-100 dark:border-yellow-900">
+                              <h3 className="font-bold text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
                                 <CheckCircle size={18} /> {tMode('detail.personalNotes')}
                               </h3>
-                              <p className="text-gray-700 text-sm whitespace-pre-wrap">{safeStr(company.generalNotes)}</p>
+                              <p className="text-gray-700 dark:text-gray-200 text-sm whitespace-pre-wrap">{safeStr(company.generalNotes)}</p>
                             </div>
                           )}
                         </div>
 
                         <div className="lg:col-span-2 space-y-6">
-                          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                            <h3 className="font-bold text-gray-800 mb-6 text-xl border-b pb-3 flex items-center gap-2">
-                              <User size={20} className="text-indigo-600" /> {tMode('detail.processHistory')}
+                          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                            <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-6 text-xl border-b pb-3 flex items-center gap-2">
+                              <User size={20} className="text-indigo-600 dark:text-indigo-400" /> {tMode('detail.processHistory')}
                             </h3>
                             {company.interviews && Array.isArray(company.interviews) && company.interviews.length > 0 ? (
-                              <div className={`relative ${timelineBorder} border-indigo-100 space-y-6`}>
+                              <div className={`relative ${timelineBorder} border-indigo-100 dark:border-indigo-900 space-y-6`}>
                                 {company.interviews.map((interview, idx) => (
                                   <div key={idx} className="relative">
                                     <div className={`absolute ${timelineDot} top-1 w-4 h-4 rounded-full bg-indigo-500 border-4 border-white`}></div>
-                                    <div className="bg-slate-50 p-4 rounded-lg border border-gray-100 relative">
+                                    <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg border border-gray-100 dark:border-gray-700 relative">
                                       <button
                                         onClick={() => handleDeleteInterview(company.id, idx)}
-                                        className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} text-gray-400 hover:text-red-500`}
+                                        className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400`}
                                         aria-label={tMode('detail.deleteInterview')}
                                         title={tMode('detail.deleteInterview')}
                                       >
                                         <Trash2 size={16} />
                                       </button>
                                       <div className={`flex justify-between items-start mb-2 ${isRTL ? 'pl-8' : 'pr-8'}`}>
-                                        <h4 className="font-bold text-gray-900">
+                                        <h4 className="font-bold text-gray-900 dark:text-gray-100">
                                           {interview.type ? tInterviewType(interview.type) : tMode('detail.processStage')}
                                         </h4>
-                                        <span className="text-xs font-bold text-indigo-600 bg-indigo-100 px-2 py-1 rounded flex items-center gap-1">
+                                        <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/40 px-2 py-1 rounded flex items-center gap-1">
                                           <Calendar size={12} /> {formatDate(interview.date)}
                                         </span>
                                       </div>
                                       {interview.interviewer && (
-                                        <p className="text-sm text-gray-500 mb-2">{t('timeline.interviewer')} {safeStr(interview.interviewer)}</p>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{t('timeline.interviewer')} {safeStr(interview.interviewer)}</p>
                                       )}
                                       {interview.summary && (
-                                        <p className="text-sm text-gray-700 bg-white p-3 rounded border border-gray-100 whitespace-pre-wrap mt-2">
+                                        <p className="text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 p-3 rounded border border-gray-100 dark:border-gray-700 whitespace-pre-wrap mt-2">
                                           {safeStr(interview.summary)}
                                         </p>
                                       )}
@@ -1848,7 +1882,7 @@ Rules:
                                 ))}
                               </div>
                             ) : (
-                              <div className="text-center py-8 text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                              <div className="text-center py-8 text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-900 rounded-lg border border-dashed border-gray-200 dark:border-gray-700">
                                 {tMode('detail.noInterviews')}
                               </div>
                             )}
@@ -1860,9 +1894,9 @@ Rules:
                 })()}
               </div>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-gray-400 bg-slate-50 hidden md:flex">
+              <div className="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-gray-500 bg-slate-50 dark:bg-slate-900 hidden md:flex">
                 <Layout size={64} className="mb-4 text-gray-300" />
-                <p className="text-xl font-bold mb-2 text-gray-500">{tMode('detail.selectCompany')}</p>
+                <p className="text-xl font-bold mb-2 text-gray-500 dark:text-gray-400">{tMode('detail.selectCompany')}</p>
                 <p className="text-sm mt-2">{tMode('detail.selectCompanyHint')}</p>
               </div>
             )}
@@ -1872,6 +1906,10 @@ Rules:
 
 
 
+
+      {showExitConfirm && (
+        <ExitConfirmDialog t={t} onStay={() => setShowExitConfirm(false)} onLeave={leaveApp} />
+      )}
 
       {showOnboarding && (
         <Onboarding

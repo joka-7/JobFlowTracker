@@ -867,5 +867,17 @@
       "Salary Offer": "Offer Discussion",
       "Other": "Other"
     }
+  },
+  "exit": {
+    "title": "Leave the app?",
+    "body": "Your data is saved on this device.",
+    "stay": "Stay",
+    "leave": "Leave"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "Match system",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

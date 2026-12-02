@@ -10,7 +10,7 @@ export default function TypePicker({ value, onChange, tt, label }) {
   return (
     <div className="space-y-1.5">
       {label && (
-        <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</span>
+        <span className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</span>
       )}
       <div
         className="flex flex-wrap items-center gap-1.5"
@@ -26,8 +26,8 @@ export default function TypePicker({ value, onChange, tt, label }) {
           aria-label={tt('type.none', 'No type')}
           className={`flex items-center justify-center w-8 h-8 rounded-lg border transition-all ${
             !value
-              ? 'bg-gray-200 text-gray-700 border-gray-400 ring-2 ring-gray-400'
-              : 'bg-white text-gray-400 border-gray-200 hover:border-gray-400'
+              ? 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-400 dark:border-gray-500 ring-2 ring-gray-400 dark:ring-gray-500'
+              : 'bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500 border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500'
           }`}
         >
           <Ban size={14} />

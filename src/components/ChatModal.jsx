@@ -34,7 +34,7 @@ function copyToClipboard(text) {
 function ExternalChatLinks({ question, t }) {
   if (!question) return null;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-gray-500 mt-1">
+    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400 mt-1">
       <ExternalLink size={11} className="shrink-0" />
       <span>{safeTranslate(t, 'chat.askElsewhere', 'Or ask directly:')}</span>
       {Object.values(EXTERNAL_CHAT_PROVIDERS).map((provider) => {
@@ -46,7 +46,7 @@ function ExternalChatLinks({ question, t }) {
             target="_blank"
             rel="noreferrer"
             onClick={() => copyToClipboard(question)}
-            className="font-medium text-purple-600 hover:text-purple-700 underline"
+            className="font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 underline"
           >
             {provider.name}
           </a>
@@ -73,7 +73,7 @@ function Message({ msg, onSave, t }) {
       <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed relative ${
         isUser
           ? 'bg-indigo-600 text-white rounded-br-sm'
-          : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+          : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-bl-sm'
       }`}>
         {content.split('\n').map((line, i) => (
           <p key={i} className={i > 0 ? 'mt-1' : ''}><MarkdownText text={line} /></p>
@@ -85,7 +85,7 @@ function Message({ msg, onSave, t }) {
           <button
             onClick={handleSave}
             className={`mt-2 text-[11px] flex items-center gap-1 transition-colors ${
-              saved ? 'text-green-600 font-medium' : 'text-gray-400 hover:text-indigo-600'
+              saved ? 'text-green-600 dark:text-green-400 font-medium' : 'text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400'
             }`}
           >
             <Save size={11} />
@@ -120,9 +120,9 @@ class ChatErrorBoundary extends React.Component {
       const { t } = this.props;
       return (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
-            <p className="text-red-600 font-bold mb-2">{safeTranslate(t, 'chat.errorTitle', 'Something went wrong')}</p>
-            <p className="text-sm text-gray-600 mb-4">{this.state.error.message}</p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
+            <p className="text-red-600 dark:text-red-400 font-bold mb-2">{safeTranslate(t, 'chat.errorTitle', 'Something went wrong')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{this.state.error.message}</p>
             <button
               onClick={this.props.onClose}
               className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold"
@@ -326,7 +326,7 @@ function ChatModalInner({
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" data-testid="chat-modal">
-      <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl shadow-2xl flex flex-col h-[90vh] sm:h-[600px] overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 w-full sm:max-w-lg sm:rounded-2xl shadow-2xl flex flex-col h-[90vh] sm:h-[600px] overflow-hidden">
 
         <div className={`bg-gradient-to-r px-4 py-3 flex items-center justify-between flex-shrink-0 ${
           isTaskMode ? 'from-emerald-600 to-green-600' : 'from-indigo-600 to-purple-700'
@@ -348,7 +348,7 @@ function ChatModalInner({
             </div>
           )}
           {messages.length === 0 && !loading && (
-            <div className="text-center text-gray-400 mt-8">
+            <div className="text-center text-gray-400 dark:text-gray-500 mt-8">
               {simulationTitle
                 ? <p className="text-3xl mb-3">🎭</p>
                 : <MessageSquare size={32} className="mx-auto mb-3 opacity-30" />
@@ -366,7 +366,7 @@ function ChatModalInner({
                 </p>
               )}
               {!simulationTitle && (
-                <p className="text-[11px] text-amber-500 mt-3">
+                <p className="text-[11px] text-amber-500 dark:text-amber-400 mt-3">
                   ⚠️ {safeTranslate(t, 'chat.privacy', 'Avoid writing personal names')}
                 </p>
               )}
@@ -382,8 +382,8 @@ function ChatModalInner({
           ))}
           {error && (
             <div className="text-center mt-2 space-y-1">
-              <p className="text-red-500 text-xs">{error}</p>
-              <button onClick={onOpenSettings} className="text-xs text-purple-600 underline">
+              <p className="text-red-500 dark:text-red-400 text-xs">{error}</p>
+              <button onClick={onOpenSettings} className="text-xs text-purple-600 dark:text-purple-400 underline">
                 ⚙️ {safeTranslate(t, 'ai.changeSettings', 'Change AI settings')}
               </button>
               <ExternalChatLinks question={failedText} t={t} />
@@ -392,7 +392,7 @@ function ChatModalInner({
           <div ref={bottomRef} className="h-8" />
         </div>
 
-        <div className="border-t border-gray-100 px-3 py-3 flex-shrink-0">
+        <div className="border-t border-gray-100 dark:border-gray-700 px-3 py-3 flex-shrink-0">
           {!aiReady ? (
             <NoProviderPrompt
               favorite={externalChatFavorite}
@@ -411,7 +411,7 @@ function ChatModalInner({
                 placeholder={safeTranslate(t, 'chat.placeholder', 'Type a message... (Enter to send)')}
                 rows={1}
                 disabled={loading}
-                className="flex-1 resize-none p-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none max-h-28 overflow-y-auto disabled:opacity-60"
+                className="flex-1 resize-none p-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-indigo-400 outline-none max-h-28 overflow-y-auto disabled:opacity-60"
                 style={{ height: 'auto' }}
                 onInput={e => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }}
               />
@@ -420,7 +420,7 @@ function ChatModalInner({
                 disabled={!input.trim() || loading}
                 className={`p-2.5 rounded-xl transition-colors flex-shrink-0 ${
                   !input.trim() || loading
-                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                    ? 'bg-gray-100 dark:bg-gray-700 text-gray-300 cursor-not-allowed'
                     : 'bg-indigo-600 hover:bg-indigo-700 text-white'
                 }`}
               >

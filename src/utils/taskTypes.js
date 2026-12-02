@@ -36,16 +36,16 @@ export const TYPE_ICONS = {
 };
 
 const TYPE_STYLES = {
-  fix: 'bg-orange-100 text-orange-700 border-orange-200',
-  buy: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-  order: 'bg-blue-100 text-blue-700 border-blue-200',
-  arrange: 'bg-violet-100 text-violet-700 border-violet-200',
-  throw: 'bg-stone-100 text-stone-700 border-stone-200',
-  call: 'bg-cyan-100 text-cyan-700 border-cyan-200',
-  email: 'bg-sky-100 text-sky-700 border-sky-200',
-  clean: 'bg-teal-100 text-teal-700 border-teal-200',
-  research: 'bg-indigo-100 text-indigo-700 border-indigo-200',
-  other: 'bg-gray-100 text-gray-600 border-gray-200',
+  fix: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+  buy: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+  order: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
+  arrange: 'bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+  throw: 'bg-stone-100 dark:bg-stone-700 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700',
+  call: 'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
+  email: 'bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+  clean: 'bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800',
+  research: 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+  other: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700',
 };
 
 export const getTypeStyle = (type) => TYPE_STYLES[type] || TYPE_STYLES.other;

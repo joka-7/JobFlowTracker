@@ -29,7 +29,7 @@ function LabelChip({ label, selected, onClick, onColorPick, showColorButton, col
   return (
     <span className="relative inline-flex items-center">
       <span
-        className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-semibold border transition-all ${selected ? 'ring-2 ring-offset-1 ring-gray-400' : 'opacity-50 hover:opacity-90'}`}
+        className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-semibold border transition-all ${selected ? 'ring-2 ring-offset-1 ring-gray-400 dark:ring-gray-500' : 'opacity-50 hover:opacity-90'}`}
         style={{ backgroundColor: bg, color: fg, borderColor: bg }}
       >
         {showColorButton && (
@@ -37,7 +37,7 @@ function LabelChip({ label, selected, onClick, onColorPick, showColorButton, col
             type="button"
             title={colorTitle}
             onClick={(e) => { e.stopPropagation(); setShowPalette(v => !v); }}
-            className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/85 hover:bg-white shrink-0"
+            className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/85 dark:bg-gray-800/85 hover:bg-white dark:hover:bg-gray-800 shrink-0"
           >
             <Palette size={10} style={{ color: bg }} />
           </button>
@@ -49,13 +49,13 @@ function LabelChip({ label, selected, onClick, onColorPick, showColorButton, col
       {showPalette && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShowPalette(false)} />
-          <div className="absolute top-full mt-1 start-0 z-50 bg-white rounded-lg shadow-xl border border-gray-100 p-2 grid grid-cols-6 gap-1.5 w-40">
+          <div className="absolute top-full mt-1 start-0 z-50 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-100 dark:border-gray-700 p-2 grid grid-cols-6 gap-1.5 w-40">
             {LABEL_COLOR_PALETTE.map(c => (
               <button
                 key={c}
                 type="button"
                 onClick={() => { onColorPick(c); setShowPalette(false); }}
-                className={`w-5 h-5 rounded-full border-2 ${c === bg ? 'border-gray-700' : 'border-gray-200'}`}
+                className={`w-5 h-5 rounded-full border-2 ${c === bg ? 'border-gray-700' : 'border-gray-200 dark:border-gray-700'}`}
                 style={{ backgroundColor: c }}
               />
             ))}
@@ -86,7 +86,7 @@ export default function LabelPicker({
   return (
     <div>
       {labels.length === 0 && (
-        <p className="text-xs text-gray-400 italic mb-1.5">{t('form.noLabels', 'No labels yet.')}</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500 italic mb-1.5">{t('form.noLabels', 'No labels yet.')}</p>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
         {labels.map(label => (
@@ -103,7 +103,7 @@ export default function LabelPicker({
               <button
                 type="button"
                 onClick={() => onDelete(label.id)}
-                className="ms-0.5 text-gray-400 hover:text-red-500 transition-colors"
+                className="ms-0.5 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                 title={t('form.deleteLabel', 'Delete label')}
               >
                 <X size={12} />
@@ -119,12 +119,12 @@ export default function LabelPicker({
             onChange={e => setNewLabel(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleCreate(); } }}
             placeholder={t('form.addLabelPlaceholder', 'New label name...')}
-            className="flex-1 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="flex-1 border border-gray-200 dark:border-gray-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400"
           />
           <button
             type="button"
             onClick={handleCreate}
-            className="px-2 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-200 transition-colors shrink-0"
+            className="px-2 py-1.5 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-lg hover:bg-emerald-200 dark:hover:bg-emerald-900/60 transition-colors shrink-0"
           >
             <Plus size={14} />
           </button>
@@ -132,7 +132,7 @@ export default function LabelPicker({
             <button
               type="button"
               onClick={() => setManageMode(v => !v)}
-              className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${manageMode ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+              className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${manageMode ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'}`}
             >
               {manageMode ? t('form.doneManaging', 'Done') : t('form.manageLabels', 'Manage')}
             </button>

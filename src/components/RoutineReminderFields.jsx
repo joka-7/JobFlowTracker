@@ -31,26 +31,26 @@ export default function RoutineReminderFields({ formData, setFormData, tt, onRem
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-3 space-y-3">
+      <div className="rounded-xl border border-violet-100 dark:border-violet-900 bg-violet-50/50 dark:bg-violet-900/20 p-3 space-y-3">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={Boolean(routine.enabled)}
             onChange={e => setRoutine({ enabled: e.target.checked })}
-            className="rounded border-gray-300 text-violet-600 focus:ring-violet-400"
+            className="rounded border-gray-300 dark:border-gray-600 text-violet-600 dark:text-violet-400 focus:ring-violet-400"
           />
-          <Repeat size={16} className="text-violet-600" />
-          <span className="text-sm font-semibold text-gray-800">{tt('form.routine', 'Routine task')}</span>
+          <Repeat size={16} className="text-violet-600 dark:text-violet-400" />
+          <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">{tt('form.routine', 'Routine task')}</span>
         </label>
         {routine.enabled && (
           <div className="space-y-3 pl-1">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">{tt('form.routineFrequency', 'Repeats')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{tt('form.routineFrequency', 'Repeats')}</label>
                 <select
                   value={routine.frequency || 'weekly'}
                   onChange={e => setRoutine({ frequency: e.target.value })}
-                  className="w-full border border-gray-200 rounded-lg px-2 py-2 text-sm bg-white"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-2 text-sm bg-white dark:bg-gray-800"
                 >
                   <option value="daily">{tt('routine.daily', 'Daily')}</option>
                   <option value="weekly">{tt('routine.weekly', 'Weekly')}</option>
@@ -58,20 +58,20 @@ export default function RoutineReminderFields({ formData, setFormData, tt, onRem
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-gray-500 mb-1">{tt('form.routineInterval', 'Every')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{tt('form.routineInterval', 'Every')}</label>
                 <input
                   type="number"
                   min="1"
                   max="30"
                   value={routine.interval || 1}
                   onChange={e => setRoutine({ interval: Number(e.target.value) || 1 })}
-                  className="w-full border border-gray-200 rounded-lg px-2 py-2 text-sm bg-white"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-2 text-sm bg-white dark:bg-gray-800"
                 />
               </div>
             </div>
             {routine.frequency === 'weekly' && (
               <div>
-                <label className="block text-xs text-gray-500 mb-1">{tt('form.routineWeekdays', 'On days')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{tt('form.routineWeekdays', 'On days')}</label>
                 <div className="flex flex-wrap gap-1.5">
                   {WEEKDAY_KEYS.map((key, day) => (
                     <button
@@ -81,7 +81,7 @@ export default function RoutineReminderFields({ formData, setFormData, tt, onRem
                       className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${
                         (routine.weekdays || []).includes(day)
                           ? 'bg-violet-600 text-white border-violet-600'
-                          : 'bg-white text-gray-600 border-gray-200 hover:border-violet-300'
+                          : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-700'
                       }`}
                     >
                       {tt(`routine.weekday.${key}`, key)}
@@ -91,37 +91,37 @@ export default function RoutineReminderFields({ formData, setFormData, tt, onRem
               </div>
             )}
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{tt('form.routineEndDate', 'End date (optional)')}</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{tt('form.routineEndDate', 'End date (optional)')}</label>
               <input
                 type="date"
                 value={routine.endDate || ''}
                 onChange={e => setRoutine({ endDate: e.target.value })}
-                className="w-full border border-gray-200 rounded-lg px-2 py-2 text-sm bg-white"
+                className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-2 text-sm bg-white dark:bg-gray-800"
               />
             </div>
-            <p className="text-xs text-violet-700">{tt('form.routineHint', 'When marked done, the task resets and schedules the next due date.')}</p>
+            <p className="text-xs text-violet-700 dark:text-violet-300">{tt('form.routineHint', 'When marked done, the task resets and schedules the next due date.')}</p>
           </div>
         )}
       </div>
 
-      <div className="rounded-xl border border-amber-100 bg-amber-50/50 p-3 space-y-3">
+      <div className="rounded-xl border border-amber-100 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-900/20 p-3 space-y-3">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={Boolean(reminder.enabled)}
             onChange={e => handleReminderToggle(e.target.checked)}
-            className="rounded border-gray-300 text-amber-600 focus:ring-amber-400"
+            className="rounded border-gray-300 dark:border-gray-600 text-amber-600 dark:text-amber-400 focus:ring-amber-400"
           />
-          <Bell size={16} className="text-amber-600" />
-          <span className="text-sm font-semibold text-gray-800">{tt('form.reminder', 'Reminder')}</span>
+          <Bell size={16} className="text-amber-600 dark:text-amber-400" />
+          <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">{tt('form.reminder', 'Reminder')}</span>
         </label>
         {reminder.enabled && (
           <div>
-            <label className="block text-xs text-gray-500 mb-1">{tt('form.reminderWhen', 'Notify')}</label>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{tt('form.reminderWhen', 'Notify')}</label>
             <select
               value={reminder.minutesBefore ?? DEFAULT_REMINDER.minutesBefore}
               onChange={e => setReminder({ minutesBefore: Number(e.target.value) })}
-              className="w-full border border-gray-200 rounded-lg px-2 py-2 text-sm bg-white"
+              className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-2 text-sm bg-white dark:bg-gray-800"
             >
               {REMINDER_MINUTES.map(minutes => (
                 <option key={minutes} value={minutes}>
@@ -129,7 +129,7 @@ export default function RoutineReminderFields({ formData, setFormData, tt, onRem
                 </option>
               ))}
             </select>
-            <p className="text-xs text-amber-700 mt-2">{tt('form.reminderHint', 'Browser notifications while Task Manager is open (or installed as a PWA).')}</p>
+            <p className="text-xs text-amber-700 dark:text-amber-300 mt-2">{tt('form.reminderHint', 'Browser notifications while Task Manager is open (or installed as a PWA).')}</p>
           </div>
         )}
       </div>
