@@ -9,9 +9,9 @@ const MODE_DEFS = [
     Icon: Briefcase,
     titleKey: 'recruiter.modeSelection.jobSeekerTitle',
     descKey: 'recruiter.modeSelection.jobSeekerDesc',
-    iconBg: 'bg-blue-100',
-    iconBgHover: 'group-hover:bg-blue-200',
-    iconColor: 'text-blue-700',
+    iconBg: 'bg-blue-100 dark:bg-blue-900/40',
+    iconBgHover: 'group-hover:bg-blue-200 dark:group-hover:bg-blue-900/60',
+    iconColor: 'text-blue-700 dark:text-blue-300',
     ringColor: 'ring-blue-400',
   },
   {
@@ -19,9 +19,9 @@ const MODE_DEFS = [
     Icon: Users,
     titleKey: 'recruiter.modeSelection.recruiterTitle',
     descKey: 'recruiter.modeSelection.recruiterDesc',
-    iconBg: 'bg-yellow-100',
-    iconBgHover: 'group-hover:bg-yellow-200',
-    iconColor: 'text-yellow-600',
+    iconBg: 'bg-yellow-100 dark:bg-yellow-900/40',
+    iconBgHover: 'group-hover:bg-yellow-200 dark:group-hover:bg-yellow-900/60',
+    iconColor: 'text-yellow-600 dark:text-yellow-400',
     ringColor: 'ring-yellow-400',
   },
   {
@@ -29,9 +29,9 @@ const MODE_DEFS = [
     Icon: ClipboardList,
     titleKey: 'tasks.modeSelection.title',
     descKey: 'tasks.modeSelection.desc',
-    iconBg: 'bg-emerald-100',
-    iconBgHover: 'group-hover:bg-emerald-200',
-    iconColor: 'text-emerald-700',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-900/40',
+    iconBgHover: 'group-hover:bg-emerald-200 dark:group-hover:bg-emerald-900/60',
+    iconColor: 'text-emerald-700 dark:text-emerald-300',
     ringColor: 'ring-emerald-400',
   },
 ];
@@ -79,7 +79,7 @@ export default function ModeSelection({ onSelect }) {
                 onClick={() => handleLangChange(code)}
                 className={`px-3 py-2 rounded-md text-sm font-bold transition-all min-h-[44px] min-w-[44px] ${
                   i18n.language === code
-                    ? 'bg-white text-blue-700 shadow-sm'
+                    ? 'bg-white dark:bg-gray-800 text-blue-700 dark:text-blue-300 shadow-sm'
                     : 'text-white/80 hover:text-white hover:bg-white/20 active:bg-white/30'
                 }`}
               >
@@ -101,7 +101,7 @@ export default function ModeSelection({ onSelect }) {
               <button
                 key={id}
                 onClick={() => toggleMode(id)}
-                className={`relative bg-white rounded-2xl p-6 text-left transition-all group ${
+                className={`relative bg-white dark:bg-gray-800 rounded-2xl p-6 text-left transition-all group ${
                   isActive
                     ? `ring-4 ${ringColor} shadow-2xl scale-105`
                     : 'hover:shadow-xl hover:scale-[1.02] active:scale-95 opacity-80 hover:opacity-100'
@@ -117,8 +117,8 @@ export default function ModeSelection({ onSelect }) {
                 >
                   <Icon size={28} className={iconColor} />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">{t(titleKey)}</h2>
-                <p className="text-sm text-gray-500">{t(descKey)}</p>
+                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">{t(titleKey)}</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t(descKey)}</p>
               </button>
             );
           })}
@@ -130,7 +130,7 @@ export default function ModeSelection({ onSelect }) {
             disabled={selected.size === 0}
             className={`px-10 py-4 rounded-2xl font-bold text-lg transition-all ${
               selected.size > 0
-                ? 'bg-white text-indigo-700 hover:bg-blue-50 shadow-lg hover:shadow-xl active:scale-95'
+                ? 'bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 shadow-lg hover:shadow-xl active:scale-95'
                 : 'bg-white/25 text-white/40 cursor-not-allowed'
             }`}
           >

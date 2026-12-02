@@ -873,5 +873,11 @@
     "body": "Vos données sont enregistrées sur cet appareil.",
     "stay": "Rester",
     "leave": "Quitter"
+  },
+  "theme": {
+    "label": "Thème",
+    "system": "Selon le système",
+    "light": "Clair",
+    "dark": "Sombre"
   }
 }

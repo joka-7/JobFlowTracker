@@ -16,6 +16,9 @@ export const TASKS_LABELS_KEY = 'tasksLabelsV1';
 /** User-chosen small/medium/large cut-points on the effort ladder (localStorage). */
 export const TASKS_EFFORT_TIERS_KEY = 'tasksEffortTiersV1';
 
+/** The user's theme choice: 'light', 'dark' or 'system' (localStorage). */
+export const THEME_PREFERENCE_KEY = 'themePreference';
+
 /**
  * Returns the array of user-selected enabled modes, or null if not yet configured
  * (first launch or existing user who hasn't visited Settings yet).

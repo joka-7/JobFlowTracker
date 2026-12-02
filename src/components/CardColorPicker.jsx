@@ -19,12 +19,12 @@ export default function CardColorPicker({ value = '', onChange, noneLabel = 'Non
             title={isNone ? noneLabel : color}
             aria-label={isNone ? noneLabel : color}
             className={`relative w-7 h-7 rounded-full border transition-all flex items-center justify-center ${
-              selected ? 'ring-2 ring-offset-1 ring-gray-500 border-gray-400' : 'border-gray-200 hover:border-gray-400'
+              selected ? 'ring-2 ring-offset-1 ring-gray-500 border-gray-400 dark:border-gray-500' : 'border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500'
             }`}
             style={{ backgroundColor: color || '#ffffff' }}
           >
-            {isNone && !selected && <Ban size={13} className="text-gray-400" />}
-            {selected && <Check size={14} className="text-gray-700" />}
+            {isNone && !selected && <Ban size={13} className="text-gray-400 dark:text-gray-500" />}
+            {selected && <Check size={14} className="text-gray-700 dark:text-gray-200" />}
           </button>
         );
       })}

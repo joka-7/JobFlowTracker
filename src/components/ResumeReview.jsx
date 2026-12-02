@@ -40,7 +40,7 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
         <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-5 py-4 text-white flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
             <FileText size={18} />
@@ -55,7 +55,7 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
             ⚠️ {t('resume.privacy', 'Do not include your name, email, or phone number — this text is sent to the AI.')}
           </p>
 
@@ -69,7 +69,7 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
           ) : (
             <>
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
                   {t('resume.pasteLabel', 'Paste your work experience / resume content')}
                 </label>
                 <textarea
@@ -77,9 +77,9 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
                   onChange={e => setResumeText(e.target.value)}
                   placeholder={t('resume.placeholder', 'Paste your work experience, skills, and achievements here...')}
                   rows={8}
-                  className="w-full p-3 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none resize-none"
+                  className="w-full p-3 text-sm border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-400 outline-none resize-none"
                 />
-                <p className="text-xs text-gray-400 mt-1">{resumeText.length}/3000 {t('resume.chars', 'characters used')}</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{resumeText.length}/3000 {t('resume.chars', 'characters used')}</p>
               </div>
 
               <button
@@ -87,7 +87,7 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
                 disabled={!resumeText.trim() || loading}
                 className={`w-full py-2.5 rounded-xl font-bold text-sm transition-colors ${
                   !resumeText.trim() || loading
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    ? 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
                     : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >
@@ -101,15 +101,15 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
 
               {error && (
                 <div className="text-center space-y-1">
-                  <p className="text-red-500 text-sm">{error}</p>
-                  <button onClick={onOpenSettings} className="text-xs text-purple-600 underline">
+                  <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>
+                  <button onClick={onOpenSettings} className="text-xs text-purple-600 dark:text-purple-400 underline">
                     ⚙️ {t('ai.changeSettings', 'Change AI settings')}
                   </button>
                 </div>
               )}
 
               {result && (
-                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-gray-800 leading-relaxed">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 rounded-xl p-4 text-sm text-gray-800 dark:text-gray-100 leading-relaxed">
                   {result.split('\n').map((line, i) => (
                     <p key={i} className={i > 0 ? 'mt-1' : ''}><MarkdownText text={line} /></p>
                   ))}
@@ -120,7 +120,7 @@ export default function ResumeReview({ company, language, t, onClose, onOpenSett
                     <button
                       onClick={handleSave}
                       className={`mt-3 text-xs flex items-center gap-1 transition-colors ${
-                        saved ? 'text-green-600 font-medium' : 'text-gray-400 hover:text-blue-600'
+                        saved ? 'text-green-600 dark:text-green-400 font-medium' : 'text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400'
                       }`}
                     >
                       <Save size={12} />

@@ -60,7 +60,7 @@ export default function ModeDropdown({ currentMode, onModeChange, isRTL }) {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
-            className={`absolute top-full mt-1.5 ${isRTL ? 'right-0' : 'left-0'} bg-white rounded-xl shadow-xl border border-gray-100 z-50 min-w-[160px] py-1.5 overflow-hidden`}
+            className={`absolute top-full mt-1.5 ${isRTL ? 'right-0' : 'left-0'} bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 z-50 min-w-[160px] py-1.5 overflow-hidden`}
             role="listbox"
           >
             {MODES.map(({ id, Icon, labelKey, short }) => {
@@ -78,11 +78,11 @@ export default function ModeDropdown({ currentMode, onModeChange, isRTL }) {
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
                     isActive
-                      ? 'text-indigo-700 bg-indigo-50 font-bold'
-                      : 'text-gray-700 hover:bg-gray-50 active:bg-gray-100'
+                      ? 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/20 font-bold'
+                      : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700'
                   }`}
                 >
-                  <Icon size={16} className={isActive ? 'text-indigo-600' : 'text-gray-400'} />
+                  <Icon size={16} className={isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-400 dark:text-gray-500'} />
                   {t(labelKey, short)}
                 </button>
               );

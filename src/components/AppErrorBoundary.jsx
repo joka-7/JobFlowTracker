@@ -40,11 +40,11 @@ export default class AppErrorBoundary extends React.Component {
     if (!this.state.error) return this.props.children;
 
     return (
-      <div className="fixed inset-0 bg-slate-50 z-[100] flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
+      <div className="fixed inset-0 bg-slate-50 dark:bg-slate-900 z-[100] flex items-center justify-center p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-6 text-center">
           <p className="text-4xl mb-3">⚠️</p>
-          <h1 className="text-lg font-bold text-gray-800 mb-2">Something went wrong</h1>
-          <p className="text-sm text-gray-500 mb-5">
+          <h1 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-2">Something went wrong</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
             The app hit an unexpected error. Your data is still in this browser's
             storage — export a backup before reloading, just in case.
           </p>
@@ -59,18 +59,18 @@ export default class AppErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="w-full py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-bold rounded-xl transition-colors"
+              className="w-full py-2.5 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm font-bold rounded-xl transition-colors"
             >
               Reload app
             </button>
           </div>
           {this.state.exportFailed && (
-            <p role="alert" className="text-xs text-red-600 mt-4">
+            <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-4">
               Could not export automatically. Open your browser devtools console and copy localStorage manually.
             </p>
           )}
           {this.state.error?.message && (
-            <p className="text-xs text-gray-400 mt-4 break-words">{this.state.error.message}</p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-4 break-words">{this.state.error.message}</p>
           )}
         </div>
       </div>

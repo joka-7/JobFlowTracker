@@ -176,6 +176,7 @@ JobFlowTracker/
 │   │   ├── Onboarding.test.jsx
 │   │   ├── TasksApp.logic.test.js
 │   │   ├── TasksApp.test.jsx
+│   │   ├── ThemeToggle.test.jsx
 │   │   ├── aiAssistant.rateLimiting.test.js
 │   │   ├── aiAssistant.test.js
 │   │   ├── boardOrder.test.js
@@ -203,6 +204,8 @@ JobFlowTracker/
 │   │   ├── taskPriority.test.js
 │   │   ├── taskTypes.test.js
 │   │   ├── templateQuestions.test.js
+│   │   ├── theme.test.js
+│   │   ├── themeStore.test.js
 │   │   ├── useBackClose.test.jsx
 │   │   ├── useBackGestureGuard.test.js
 │   │   ├── useCloudSync.test.js
@@ -243,6 +246,7 @@ JobFlowTracker/
 │   │   ├── RoutineReminderFields.jsx
 │   │   ├── SearchFilter.jsx      # Search box + multi-status filter pills (list view)
 │   │   ├── TemplateLibrary.jsx
+│   │   ├── ThemeToggle.jsx
 │   │   ├── Tooltip.jsx
 │   │   ├── TypeBadge.jsx
 │   │   ├── TypePicker.jsx
@@ -257,6 +261,7 @@ JobFlowTracker/
 │   │   ├── useCloudSync.js
 │   │   ├── useModalA11y.js
 │   │   ├── useTaskReminders.js
+│   │   ├── useTheme.js
 │   │   └── useToast.js
 │   ├── locales/                  # I18n translation files: English, Hebrew, French
 │   │   ├── templateQuestions/
@@ -287,7 +292,9 @@ JobFlowTracker/
 │   │   ├── taskHelpers.js
 │   │   ├── taskPriority.js
 │   │   ├── taskTypes.js
-│   │   └── templateQuestions.js
+│   │   ├── templateQuestions.js
+│   │   ├── theme.js
+│   │   └── themeStore.js
 │   ├── App.jsx                   # Mode gate — lazy-loads JobTrackerApp or TasksApp so a user in one mode never…
 │   ├── JobTrackerApp.jsx         # Job seeker + recruiter UI
 │   ├── TasksApp.jsx              # Task manager UI with step management

@@ -36,10 +36,10 @@ const MODE_DEFS = [
 function EnabledModesSection({ t, enabledModes, toggleEnabledMode }) {
   return (
     <div>
-      <label className="block text-sm font-bold text-gray-700 mb-1">
+      <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1">
         {t('settings.modesTitle', 'Enabled Modes')}
       </label>
-      <p className="text-xs text-gray-500 mb-2">
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
         {t('settings.modesNote', 'Only selected modes appear in the mode switcher.')}
       </p>
       <div className="flex gap-2 flex-wrap">
@@ -55,8 +55,8 @@ function EnabledModesSection({ t, enabledModes, toggleEnabledMode }) {
               title={isLast ? t('settings.modesAtLeastOne', 'At least one mode must remain enabled') : undefined}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border-2 text-sm font-medium transition-all ${
                 active
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                  : 'border-gray-200 bg-white text-gray-400 hover:border-gray-300'
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300'
+                  : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500 hover:border-gray-300 dark:hover:border-gray-600'
               } ${isLast ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <Icon size={14} />
@@ -130,7 +130,7 @@ function NewApiKeySettings({ t, language, onClose, currentMode, onModeChange, on
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden"
       >
         <div className="bg-gradient-to-r from-purple-600 to-indigo-700 p-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-lg">
@@ -140,7 +140,7 @@ function NewApiKeySettings({ t, language, onClose, currentMode, onModeChange, on
         </div>
 
         <div className="p-6 space-y-5 overflow-y-auto flex-1 min-h-0">
-          <div className="flex gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-sm">
+          <div className="flex gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-amber-900 dark:text-amber-100 text-sm">
             <span className="flex-shrink-0" aria-hidden>⚠️</span>
             <p>{t('settings.securityNotice', 'API keys are stored in this browser only. Anyone with access to this device, or a malicious extension, could read them. Job and chat data you send is transmitted to your chosen AI provider under your account.')}</p>
           </div>
@@ -164,32 +164,32 @@ function NewApiKeySettings({ t, language, onClose, currentMode, onModeChange, on
 
           <DriveDataSection t={t} onDeleteSyncedData={onDeleteSyncedData} />
 
-          <div className="pt-2 border-t border-gray-100">
-            <h3 className="text-xs font-bold text-gray-700 text-center mb-1.5">
+          <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
+            <h3 className="text-xs font-bold text-gray-700 dark:text-gray-200 text-center mb-1.5">
               {t('settings.linksHeading', 'Links')}
             </h3>
             <div className="flex items-center justify-center gap-1">
-              <a href="https://github.com/joka-7" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://github.com/joka-7" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <GithubIcon size={16} />
                 <span className="text-[9px] leading-none">GitHub</span>
               </a>
-              <a href="https://jk-dev-7.vercel.app" target="_blank" rel="noreferrer" aria-label="jk.dev portfolio" title="jk.dev portfolio" className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://jk-dev-7.vercel.app" target="_blank" rel="noreferrer" aria-label="jk.dev portfolio" title="jk.dev portfolio" className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <Globe size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.site', 'Site')}</span>
               </a>
-              <a href="https://github.com/joka-7/JobFlowTracker" target="_blank" rel="noreferrer" aria-label={t('settings.links.repoLabel', 'View repository')} title={t('settings.links.repoLabel', 'View repository')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://github.com/joka-7/JobFlowTracker" target="_blank" rel="noreferrer" aria-label={t('settings.links.repoLabel', 'View repository')} title={t('settings.links.repoLabel', 'View repository')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <FolderGit2 size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.code', 'Code')}</span>
               </a>
-              <a href="/privacy.html" aria-label={t('settings.links.privacy', 'Privacy')} title={t('settings.links.privacy', 'Privacy')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="/privacy.html" aria-label={t('settings.links.privacy', 'Privacy')} title={t('settings.links.privacy', 'Privacy')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <ShieldCheck size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.privacy', 'Privacy')}</span>
               </a>
-              <a href="mailto:joka.dev.7@gmail.com" rel="noreferrer" aria-label={t('settings.links.emailLabel', 'Send feedback by email')} title={t('settings.links.emailLabel', 'Send feedback by email')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="mailto:joka.dev.7@gmail.com" rel="noreferrer" aria-label={t('settings.links.emailLabel', 'Send feedback by email')} title={t('settings.links.emailLabel', 'Send feedback by email')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <Mail size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.email', 'Email')}</span>
               </a>
-              <a href="https://github.com/joka-7/JobFlowTracker/issues/new" target="_blank" rel="noreferrer" aria-label={t('settings.links.issueLabel', 'Report an issue')} title={t('settings.links.issueLabel', 'Report an issue')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://github.com/joka-7/JobFlowTracker/issues/new" target="_blank" rel="noreferrer" aria-label={t('settings.links.issueLabel', 'Report an issue')} title={t('settings.links.issueLabel', 'Report an issue')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <MessageSquare size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.feedback', 'Feedback')}</span>
               </a>
@@ -264,7 +264,7 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden"
       >
         <div className="bg-gradient-to-r from-purple-600 to-indigo-700 p-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-lg">
@@ -274,21 +274,21 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
         </div>
 
         <div className="p-6 space-y-5 overflow-y-auto flex-1 min-h-0">
-          <div className="flex gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-sm">
+          <div className="flex gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg text-amber-900 dark:text-amber-100 text-sm">
             <span className="flex-shrink-0" aria-hidden>⚠️</span>
             <p>{t('settings.securityNotice', 'API keys are stored in this browser only. Anyone with access to this device, or a malicious extension, could read them. Job and chat data you send is transmitted to your chosen AI provider under your account.')}</p>
           </div>
 
           {alreadySet && (
-            <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm">
-              <CheckCircle size={16} className="text-green-600 flex-shrink-0" />
+            <div className="flex items-center gap-2 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-800 dark:text-green-200 text-sm">
+              <CheckCircle size={16} className="text-green-600 dark:text-green-400 flex-shrink-0" />
               {t('settings.keyActive', 'AI is active')} — {PROVIDERS[localStorage.getItem('aiProvider') || 'gemini']?.name}
             </div>
           )}
 
           {/* Provider selector */}
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">
+            <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2">
               {t('settings.providerLabel', 'AI Provider')}
             </label>
             <div className="grid grid-cols-1 gap-2">
@@ -300,16 +300,16 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
                     onClick={() => handleProviderChange(id)}
                     className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all ${
                       provider === id
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-100 hover:border-gray-300 bg-white'
+                        ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20'
+                        : 'border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800'
                     }`}
                   >
-                    <div className={`w-3 h-3 rounded-full flex-shrink-0 ${provider === id ? 'bg-purple-500' : 'bg-gray-200'}`} />
+                    <div className={`w-3 h-3 rounded-full flex-shrink-0 ${provider === id ? 'bg-purple-500' : 'bg-gray-200 dark:bg-gray-600'}`} />
                     <div className="flex-1 min-w-0">
-                      <span className="font-medium text-sm text-gray-800">{p.name}</span>
+                      <span className="font-medium text-sm text-gray-800 dark:text-gray-100">{p.name}</span>
                     </div>
                     {p.free && (
-                      <span className="text-[10px] px-2 py-0.5 bg-green-100 text-green-700 rounded-full font-bold flex-shrink-0">
+                      <span className="text-[10px] px-2 py-0.5 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 rounded-full font-bold flex-shrink-0">
                         FREE
                       </span>
                     )}
@@ -322,7 +322,7 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
           {/* Key / URL input */}
           {isOllama ? (
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1.5">
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
                 {t('settings.ollamaUrl', 'Ollama URL')}
               </label>
               <input
@@ -330,13 +330,13 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
                 value={ollamaUrl}
                 onChange={e => setOllamaUrl(e.target.value)}
                 placeholder="http://localhost:11434"
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-sm font-mono"
+                className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 text-sm font-mono"
               />
-              <p className="text-xs text-gray-500 mt-1">{t('settings.ollamaNote', 'Make sure Ollama is running locally with CORS enabled.')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('settings.ollamaNote', 'Make sure Ollama is running locally with CORS enabled.')}</p>
             </div>
           ) : (
             <div>
-              <label className="block text-sm font-bold text-gray-700 mb-1.5">
+              <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
                 {t('settings.apiKeyLabel', 'API Key')}
               </label>
               <div className="relative">
@@ -345,35 +345,35 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
                   value={apiKey}
                   onChange={e => setApiKey(e.target.value)}
                   placeholder={pInfo?.placeholder || ''}
-                  className="w-full p-3 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono text-sm"
+                  className="w-full p-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono text-sm"
                   onKeyDown={e => e.key === 'Enter' && handleSave()}
                 />
-                <button onClick={() => setVisible(v => !v)} className="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+                <button onClick={() => setVisible(v => !v)} className="absolute right-3 top-3 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300">
                   {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mt-1">{t('settings.keyNote', 'Stored only in this browser.')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('settings.keyNote', 'Stored only in this browser.')}</p>
             </div>
           )}
 
           {/* Model override */}
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1.5">
-              {t('settings.modelLabel', 'Model')} <span className="font-normal text-gray-400">(optional)</span>
+            <label className="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
+              {t('settings.modelLabel', 'Model')} <span className="font-normal text-gray-400 dark:text-gray-500">(optional)</span>
             </label>
             <input
               type="text"
               value={model}
               onChange={e => setModel(e.target.value)}
               placeholder={pInfo?.defaultModel || ''}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-sm font-mono"
+              className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 text-sm font-mono"
             />
           </div>
 
           {/* Get key link */}
           {pInfo?.infoUrl && (
             <a href={pInfo.infoUrl} target="_blank" rel="noreferrer"
-              className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-800 font-medium">
+              className="flex items-center gap-2 text-sm text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-200 font-medium">
               <ExternalLink size={14} /> {pInfo.infoText}
             </a>
           )}
@@ -390,7 +390,7 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
               {done ? `✓ ${t('settings.saved', 'Saved!')}` : aiReady ? t('settings.save', 'Save & Enable AI') : t('settings.saveSettings', 'Save Settings')}
             </button>
             {alreadySet && (
-              <button onClick={handleClear} className="px-4 py-2.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors" title={t('settings.clearKey', 'Remove')}>
+              <button onClick={handleClear} className="px-4 py-2.5 rounded-lg border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors" title={t('settings.clearKey', 'Remove')}>
                 <Trash2 size={16} />
               </button>
             )}
@@ -398,32 +398,32 @@ function LegacyApiKeySettings({ t, onClose, currentMode, onModeChange, onDeleteS
 
           <DriveDataSection t={t} onDeleteSyncedData={onDeleteSyncedData} />
 
-          <div className="pt-2 border-t border-gray-100">
-            <h3 className="text-xs font-bold text-gray-700 text-center mb-1.5">
+          <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
+            <h3 className="text-xs font-bold text-gray-700 dark:text-gray-200 text-center mb-1.5">
               {t('settings.linksHeading', 'Links')}
             </h3>
             <div className="flex items-center justify-center gap-1">
-              <a href="https://github.com/joka-7" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://github.com/joka-7" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub" className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <GithubIcon size={16} />
                 <span className="text-[9px] leading-none">GitHub</span>
               </a>
-              <a href="https://jk-dev-7.vercel.app" target="_blank" rel="noreferrer" aria-label="jk.dev portfolio" title="jk.dev portfolio" className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://jk-dev-7.vercel.app" target="_blank" rel="noreferrer" aria-label="jk.dev portfolio" title="jk.dev portfolio" className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <Globe size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.site', 'Site')}</span>
               </a>
-              <a href="https://github.com/joka-7/JobFlowTracker" target="_blank" rel="noreferrer" aria-label={t('settings.links.repoLabel', 'View repository')} title={t('settings.links.repoLabel', 'View repository')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://github.com/joka-7/JobFlowTracker" target="_blank" rel="noreferrer" aria-label={t('settings.links.repoLabel', 'View repository')} title={t('settings.links.repoLabel', 'View repository')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <FolderGit2 size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.code', 'Code')}</span>
               </a>
-              <a href="/privacy.html" aria-label={t('settings.links.privacy', 'Privacy')} title={t('settings.links.privacy', 'Privacy')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="/privacy.html" aria-label={t('settings.links.privacy', 'Privacy')} title={t('settings.links.privacy', 'Privacy')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <ShieldCheck size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.privacy', 'Privacy')}</span>
               </a>
-              <a href="mailto:joka.dev.7@gmail.com" rel="noreferrer" aria-label={t('settings.links.emailLabel', 'Send feedback by email')} title={t('settings.links.emailLabel', 'Send feedback by email')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="mailto:joka.dev.7@gmail.com" rel="noreferrer" aria-label={t('settings.links.emailLabel', 'Send feedback by email')} title={t('settings.links.emailLabel', 'Send feedback by email')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <Mail size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.email', 'Email')}</span>
               </a>
-              <a href="https://github.com/joka-7/JobFlowTracker/issues/new" target="_blank" rel="noreferrer" aria-label={t('settings.links.issueLabel', 'Report an issue')} title={t('settings.links.issueLabel', 'Report an issue')} className="tap-fx text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100 active:bg-gray-200 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
+              <a href="https://github.com/joka-7/JobFlowTracker/issues/new" target="_blank" rel="noreferrer" aria-label={t('settings.links.issueLabel', 'Report an issue')} title={t('settings.links.issueLabel', 'Report an issue')} className="tap-fx text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200 dark:active:bg-gray-600 active:scale-90 transition-all inline-flex flex-col items-center justify-center gap-0.5">
                 <MessageSquare size={16} />
                 <span className="text-[9px] leading-none">{t('settings.links.feedback', 'Feedback')}</span>
               </a>

@@ -21,6 +21,7 @@ import {
 import { getStorageKey, STATUSES_TASKS, filterItemsForMode } from './statuses';
 import ModeDropdown from './components/ModeDropdown';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import ThemeToggle from './components/ThemeToggle';
 import MobileOverflowMenu from './components/MobileOverflowMenu';
 import CalendarView from './components/CalendarView';
 import TemplateLibrary from './components/TemplateLibrary';
@@ -78,16 +79,16 @@ import {
 const MODE = 'tasks';
 
 const PRIORITY_COLORS = {
-  high: 'bg-red-100 text-red-700 border-red-200',
-  medium: 'bg-orange-100 text-orange-700 border-orange-200',
-  low: 'bg-blue-100 text-blue-700 border-blue-200',
+  high: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800',
+  medium: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+  low: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
 };
 
 const STEP_STATUS_CONFIG = {
-  todo: { icon: Circle, color: 'text-gray-400', bg: 'bg-gray-50', label: 'todo' },
-  in_progress: { icon: Clock, color: 'text-blue-500', bg: 'bg-blue-50', label: 'in_progress' },
-  done: { icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-50', label: 'done' },
-  blocked: { icon: AlertCircle, color: 'text-red-500', bg: 'bg-red-50', label: 'blocked' },
+  todo: { icon: Circle, color: 'text-gray-400 dark:text-gray-500', bg: 'bg-gray-50 dark:bg-gray-900', label: 'todo' },
+  in_progress: { icon: Clock, color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-900/20', label: 'in_progress' },
+  done: { icon: CheckCircle2, color: 'text-green-500 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20', label: 'done' },
+  blocked: { icon: AlertCircle, color: 'text-red-500 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20', label: 'blocked' },
 };
 
 export default function TasksApp({ onModeChange }) {
@@ -777,11 +778,11 @@ Rules:
     const pct = prog.total === 0 ? 0 : Math.round((prog.done / prog.total) * 100);
     return (
       <div className="mt-2">
-        <div className="flex justify-between text-xs text-gray-500 mb-1">
+        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
           <span>{prog.done}/{prog.total} {tt('detail.progress', 'steps')}</span>
           <span>{pct}%</span>
         </div>
-        <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${pct === 100 ? 'bg-green-500' : 'bg-blue-500'}`}
             style={{ width: `${pct}%` }}
@@ -798,8 +799,8 @@ Rules:
     const body = (
       <>
         <div className="flex items-start justify-between gap-2 mb-1">
-          <p className="font-semibold text-gray-800 text-xs sm:text-sm leading-snug flex-1">{safeStr(task.name)}</p>
-          <GripVertical size={14} className="text-gray-300 shrink-0 mt-0.5 group-hover:text-gray-400 hidden sm:block" />
+          <p className="font-semibold text-gray-800 dark:text-gray-100 text-xs sm:text-sm leading-snug flex-1">{safeStr(task.name)}</p>
+          <GripVertical size={14} className="text-gray-300 shrink-0 mt-0.5 group-hover:text-gray-400 dark:group-hover:text-gray-500 hidden sm:block" />
         </div>
         <div className="flex flex-wrap items-center gap-1">
           <PriorityBadge priority={priority} tt={tt} />
@@ -812,7 +813,7 @@ Rules:
           )}
         </div>
         {task.dueDate && (
-          <div className={`flex items-center gap-1 text-xs mt-1 ${overdue ? 'text-red-600 font-semibold' : 'text-gray-400'}`}>
+          <div className={`flex items-center gap-1 text-xs mt-1 ${overdue ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-400 dark:text-gray-500'}`}>
             {overdue ? <AlertCircle size={10} /> : <Calendar size={10} />}
             {formatDueDateTime(task.dueDate, task.dueTime, lang, formatDate)}
             {overdue && <span>· {tt('overdue', 'Overdue')}</span>}
@@ -821,10 +822,10 @@ Rules:
         {(task.routine?.enabled || task.reminder?.enabled) && (
           <div className="flex items-center gap-2 mt-1">
             {task.routine?.enabled && (
-              <Repeat size={10} className="text-violet-500" aria-label={tt('routine.badge', 'Routine')} />
+              <Repeat size={10} className="text-violet-500 dark:text-violet-400" aria-label={tt('routine.badge', 'Routine')} />
             )}
             {task.reminder?.enabled && (
-              <Bell size={10} className="text-amber-500" aria-label={tt('reminder.badge', 'Reminder')} />
+              <Bell size={10} className="text-amber-500 dark:text-amber-400" aria-label={tt('reminder.badge', 'Reminder')} />
             )}
           </div>
         )}
@@ -835,16 +836,16 @@ Rules:
         )}
         {renderProgressBar(task)}
         {next && (
-          <div className="mt-2 text-xs text-gray-500 truncate">
-            <span className="text-gray-400">{tt('detail.nextStep', 'Next')}: </span>
+          <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 truncate">
+            <span className="text-gray-400 dark:text-gray-500">{tt('detail.nextStep', 'Next')}: </span>
             {safeStr(next.title)}
           </div>
         )}
       </>
     );
-    const cardClass = `${task.cardColor ? '' : 'bg-white'} border rounded-xl p-2.5 sm:p-3 cursor-grab active:cursor-grabbing hover:shadow-md hover:border-emerald-300 active:bg-emerald-50/50 transition-all group touch-manipulation ${
+    const cardClass = `${task.cardColor ? '' : 'bg-white dark:bg-gray-800'} border rounded-xl p-2.5 sm:p-3 cursor-grab active:cursor-grabbing hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-700 active:bg-emerald-50/50 dark:active:bg-emerald-900/30 transition-all group touch-manipulation ${
       isRTL ? 'border-r-4' : 'border-l-4'
-    } ${getBandStyle(priority.band).stripe} ${overdue ? 'border-red-300' : 'border-gray-200'}`;
+    } ${getBandStyle(priority.band).stripe} ${overdue ? 'border-red-300 dark:border-red-700' : 'border-gray-200 dark:border-gray-700'}`;
     const cardStyle = task.cardColor ? { backgroundColor: task.cardColor } : undefined;
     if (overlay) {
       return (
@@ -867,15 +868,15 @@ Rules:
   };
 
   const renderBoard = () => (
-    <div className="flex-1 overflow-y-auto overflow-x-hidden sm:overflow-x-auto sm:overflow-y-hidden p-3 sm:p-4 bg-slate-50 min-h-0 flex flex-col">
+    <div className="flex-1 overflow-y-auto overflow-x-hidden sm:overflow-x-auto sm:overflow-y-hidden p-3 sm:p-4 bg-slate-50 dark:bg-slate-900 min-h-0 flex flex-col">
       {tasks.length === 0 ? (
         <div className="flex items-center justify-center flex-1 min-h-[200px]">
           <div className="text-center max-w-sm px-4">
             <div className="mx-auto mb-4 w-14 h-14 flex items-center justify-center">
               <AppBrandMark size={56} />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-700 mb-2">{tt('board.emptyTitle', 'Welcome to Task Manager')}</h2>
-            <p className="text-sm text-gray-500 mb-6">{tt('board.emptyDesc', 'Add your first task to get started.')}</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-700 dark:text-gray-200 mb-2">{tt('board.emptyTitle', 'Welcome to Task Manager')}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">{tt('board.emptyDesc', 'Add your first task to get started.')}</p>
             <button
               onClick={openNewForm}
               className="bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-emerald-800 transition-colors mb-3"
@@ -885,7 +886,7 @@ Rules:
             <button
               type="button"
               onClick={() => setShowTasksWelcome(true)}
-              className="text-sm text-emerald-700 hover:text-emerald-900 font-medium"
+              className="text-sm text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-emerald-100 font-medium"
             >
               💡 {tt('board.viewTutorial', 'View welcome')}
             </button>
@@ -898,15 +899,15 @@ Rules:
           onReorder={handleBoardReorder}
           getColumnItems={itemsInColumn}
           className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:h-full min-h-0"
-          columnClassName="w-full sm:w-72 sm:flex-shrink-0 flex flex-col sm:h-full bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+          columnClassName="w-full sm:w-72 sm:flex-shrink-0 flex flex-col sm:h-full bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden"
           listClassName="p-2 sm:p-3 space-y-2 sm:space-y-3 sm:flex-1 sm:overflow-y-auto sm:custom-scrollbar"
           renderColumnHeader={(status, columnTasks) => (
-            <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-100 flex items-center justify-between shrink-0">
+            <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold border ${status.color}`}>
                   {tt(`status.${status.id}`, status.id)}
                 </span>
-                <span className="text-gray-400 text-xs sm:text-sm font-medium">{columnTasks.length}</span>
+                <span className="text-gray-400 dark:text-gray-500 text-xs sm:text-sm font-medium">{columnTasks.length}</span>
               </div>
             </div>
           )}
@@ -920,7 +921,7 @@ Rules:
     const cfg = STEP_STATUS_CONFIG[step.status] || STEP_STATUS_CONFIG.todo;
     const Icon = cfg.icon;
     return (
-      <div key={step.id} className={`flex items-start gap-3 p-3 rounded-xl border ${cfg.bg} border-gray-100 group`}>
+      <div key={step.id} className={`flex items-start gap-3 p-3 rounded-xl border ${cfg.bg} border-gray-100 dark:border-gray-700 group`}>
         <button
           onClick={() => editable ? handleFormStepToggle(step.id) : handleStepStatusToggle(taskId, step.id)}
           className={`mt-0.5 shrink-0 ${cfg.color} hover:opacity-70 transition-opacity`}
@@ -936,19 +937,19 @@ Rules:
                 ...prev,
                 steps: prev.steps.map(s => s.id === step.id ? { ...s, title: e.target.value } : s),
               }))}
-              className="w-full text-sm font-medium bg-transparent border-0 outline-none text-gray-800 placeholder-gray-400"
+              className="w-full text-sm font-medium bg-transparent border-0 outline-none text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
               placeholder={tt('form.addStepPlaceholder', 'Describe the step...')}
             />
           ) : (
-            <p className={`text-sm font-medium ${step.status === 'done' ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+            <p className={`text-sm font-medium ${step.status === 'done' ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-800 dark:text-gray-100'}`}>
               {safeStr(step.title)}
             </p>
           )}
           {step.notes && !editable && (
-            <p className="text-xs text-gray-500 mt-0.5">{safeStr(step.notes)}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{safeStr(step.notes)}</p>
           )}
           {step.dueDate && !editable && (
-            <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+            <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 mt-0.5">
               <Calendar size={10} />
               {formatDate(step.dueDate, lang)}
             </div>
@@ -960,13 +961,13 @@ Rules:
                 ...prev,
                 steps: prev.steps.map(s => s.id === step.id ? { ...s, notes: e.target.value } : s),
               }))}
-              className="w-full text-xs text-gray-500 bg-transparent border-0 outline-none mt-1 placeholder-gray-400"
+              className="w-full text-xs text-gray-500 dark:text-gray-400 bg-transparent border-0 outline-none mt-1 placeholder-gray-400 dark:placeholder-gray-500"
               placeholder={tt('form.stepNotesPlaceholder', 'Add description...')}
             />
           )}
           {editable && (
             <div className="flex items-center gap-1 mt-1">
-              <Calendar size={10} className="text-gray-400 shrink-0" />
+              <Calendar size={10} className="text-gray-400 dark:text-gray-500 shrink-0" />
               <input
                 type="date"
                 value={safeStr(step.dueDate)}
@@ -975,19 +976,19 @@ Rules:
                   ...prev,
                   steps: prev.steps.map(s => s.id === step.id ? { ...s, dueDate: e.target.value } : s),
                 }))}
-                className={`text-xs bg-transparent border-0 outline-none ${step.dueDate && taskDueDate && step.dueDate > taskDueDate ? 'text-red-500 font-semibold' : 'text-gray-500'}`}
+                className={`text-xs bg-transparent border-0 outline-none ${step.dueDate && taskDueDate && step.dueDate > taskDueDate ? 'text-red-500 dark:text-red-400 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}
               />
             </div>
           )}
           {editable && step.dueDate && taskDueDate && step.dueDate > taskDueDate && (
-            <div className="flex items-center gap-1 mt-1 text-xs text-red-500">
+            <div className="flex items-center gap-1 mt-1 text-xs text-red-500 dark:text-red-400">
               <AlertCircle size={11} />
               {tt('form.stepDateAfterTask', 'Date is after the task due date')}
             </div>
           )}
           {editable && (
             <div className="flex items-center gap-1 mt-1.5">
-              <Timer size={10} className="text-gray-400 shrink-0" />
+              <Timer size={10} className="text-gray-400 dark:text-gray-500 shrink-0" />
               <input
                 type="number"
                 min="0"
@@ -999,7 +1000,7 @@ Rules:
                     : s),
                 }))}
                 placeholder={tt('form.durationValuePlaceholder', 'Duration')}
-                className="w-16 text-xs bg-transparent border-0 outline-none text-gray-500"
+                className="w-16 text-xs bg-transparent border-0 outline-none text-gray-500 dark:text-gray-400"
               />
               <select
                 value={step.duration?.unit || 'hour'}
@@ -1009,7 +1010,7 @@ Rules:
                     ? { ...s, duration: { value: s.duration?.value || '', unit: e.target.value } }
                     : s),
                 }))}
-                className="text-xs bg-transparent border-0 outline-none text-gray-500 cursor-pointer"
+                className="text-xs bg-transparent border-0 outline-none text-gray-500 dark:text-gray-400 cursor-pointer"
               >
                 {DURATION_UNITS.map(u => (
                   <option key={u} value={u}>{tt(`duration.${u}`, u)}</option>
@@ -1018,7 +1019,7 @@ Rules:
             </div>
           )}
           {!editable && formatDuration(step.duration, tt) && (
-            <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
+            <div className="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 mt-0.5">
               <Timer size={10} />
               {formatDuration(step.duration, tt)}
             </div>
@@ -1051,7 +1052,7 @@ Rules:
           {editable && (
             <button
               onClick={() => handleDeleteStep(step.id)}
-              className="text-gray-400 hover:text-red-500 transition-colors"
+              className="text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
               title={tt('form.deleteStep', 'Delete step')}
             >
               <Trash2 size={14} />
@@ -1069,13 +1070,13 @@ Rules:
         <div className="flex-1 overflow-y-auto p-3 sm:p-5 pb-20 custom-scrollbar">
           <div className="max-w-3xl mx-auto">
           <div className="flex items-center justify-between mb-4 sm:mb-5">
-            <h2 className="text-base sm:text-lg font-bold text-gray-800">
+            <h2 className="text-base sm:text-lg font-bold text-gray-800 dark:text-gray-100">
               {formData.id ? tt('form.editTitle', 'Edit Task') : tt('form.addTitle', 'Add New Task')}
             </h2>
             <button
               type="button"
               onClick={() => { setIsEditing(false); if (!formData.id) setSelectedId(null); }}
-              className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors text-sm font-semibold"
+              className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors text-sm font-semibold"
               title={tt('form.cancel', 'Cancel')}
               aria-label={tt('form.cancel', 'Cancel')}
             >
@@ -1085,14 +1086,14 @@ Rules:
           </div>
           <div className="space-y-4">
             <div>
-              <label htmlFor="task-form-name" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+              <label htmlFor="task-form-name" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                 {tt('form.taskName', 'Task Name *')}
               </label>
               <input
                 id="task-form-name"
                 value={safeStr(formData.name)}
                 onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+                className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
                 placeholder={tt('form.taskNamePlaceholder', 'What needs to be done?')}
                 autoFocus
               />
@@ -1100,14 +1101,14 @@ Rules:
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="task-form-status" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                <label htmlFor="task-form-status" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                   {tt('form.status', 'Status')}
                 </label>
                 <select
                   id="task-form-status"
                   value={formData.status}
                   onChange={e => setFormData(prev => ({ ...prev, status: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
                 >
                   {STATUSES_TASKS.map(s => (
                     <option key={s.id} value={s.id}>{tt(`status.${s.id}`, s.id)}</option>
@@ -1115,14 +1116,14 @@ Rules:
                 </select>
               </div>
               <div>
-                <label htmlFor="task-form-priority" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                <label htmlFor="task-form-priority" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                   {tt('form.priority', 'Priority')}
                 </label>
                 <select
                   id="task-form-priority"
                   value={formData.priority}
                   onChange={e => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
                 >
                   {['high', 'medium', 'low'].map(p => (
                     <option key={p} value={p}>{t(`priority.${p}`, p)}</option>
@@ -1140,14 +1141,14 @@ Rules:
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="task-form-impact" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                <label htmlFor="task-form-impact" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                   {tt('form.impact', 'Impact')}
                 </label>
                 <select
                   id="task-form-impact"
                   value={formData.impact || 'medium'}
                   onChange={e => setFormData(prev => ({ ...prev, impact: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
                 >
                   {IMPACT_LEVELS.map(level => (
                     <option key={level} value={level}>{tt(`impact.${level}`, level)}</option>
@@ -1155,7 +1156,7 @@ Rules:
                 </select>
               </div>
               <div className="flex items-end">
-                <p className="text-xs text-gray-400 pb-2.5">
+                <p className="text-xs text-gray-400 dark:text-gray-500 pb-2.5">
                   {tt('form.impactHint', 'How much does finishing this actually move things?')}
                 </p>
               </div>
@@ -1171,7 +1172,7 @@ Rules:
             />
 
             <div>
-              <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+              <span className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                 {tt('form.when', 'When')}
               </span>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label={tt('form.when', 'When')}>
@@ -1194,7 +1195,7 @@ Rules:
                       className={`text-xs px-2.5 py-1.5 rounded-full border font-medium transition-colors min-h-[34px] ${
                         selected
                           ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-400'
+                          : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-emerald-400'
                       }`}
                     >
                       {tt(`urgency.${choice}`, choice)}
@@ -1202,14 +1203,14 @@ Rules:
                   );
                 })}
               </div>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                 {tt('form.whenHint', 'Sets the due date below. You can still edit it by hand.')}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="task-form-due-date" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                <label htmlFor="task-form-due-date" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                   {tt('form.dueDate', 'Due Date')}
                 </label>
                 <input
@@ -1217,11 +1218,11 @@ Rules:
                   type="date"
                   value={safeStr(formData.dueDate)}
                   onChange={e => setFormData(prev => ({ ...prev, dueDate: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
                 />
               </div>
               <div>
-                <label htmlFor="task-form-due-time" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                <label htmlFor="task-form-due-time" className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                   {tt('form.dueTime', 'Due Time')}
                 </label>
                 <input
@@ -1229,7 +1230,7 @@ Rules:
                   type="time"
                   value={formData.dueTime || ''}
                   onChange={e => setFormData(prev => ({ ...prev, dueTime: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+                  className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
                 />
               </div>
             </div>
@@ -1242,7 +1243,7 @@ Rules:
             />
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
                 {tt('form.labels', 'Labels')}
               </label>
               <LabelPicker
@@ -1260,7 +1261,7 @@ Rules:
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
                 {tt('form.cardColor', 'Card Color')}
               </label>
               <CardColorPicker
@@ -1271,25 +1272,25 @@ Rules:
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                 {tt('form.description', 'Description')}
               </label>
               <textarea
                 value={safeStr(formData.description)}
                 onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 rows={3}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm resize-none"
+                className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm resize-none"
                 placeholder={tt('form.descriptionPlaceholder', 'Goal, context...')}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
                 {tt('form.steps', 'Steps')} ({steps.length})
               </label>
               <div className="space-y-2 mb-3">
                 {steps.length === 0 && (
-                  <p className="text-sm text-gray-400 italic py-2">{tt('form.noSteps', 'No steps yet.')}</p>
+                  <p className="text-sm text-gray-400 dark:text-gray-500 italic py-2">{tt('form.noSteps', 'No steps yet.')}</p>
                 )}
                 {steps.map(step => renderStepRow(step, true, null, formData.dueDate))}
               </div>
@@ -1299,11 +1300,11 @@ Rules:
                   onChange={e => setNewStepTitle(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddStep(); } }}
                   placeholder={tt('form.addStepPlaceholder', 'Describe the step...')}
-                  className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                  className="flex-1 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 />
                 <button
                   onClick={handleAddStep}
-                  className="px-3 py-2 bg-emerald-100 text-emerald-700 rounded-xl hover:bg-emerald-200 transition-colors"
+                  className="px-3 py-2 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-xl hover:bg-emerald-200 dark:hover:bg-emerald-900/60 transition-colors"
                 >
                   <Plus size={16} />
                 </button>
@@ -1311,14 +1312,14 @@ Rules:
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
                 {tt('form.notes', 'Notes')}
               </label>
               <textarea
                 value={safeStr(formData.notes)}
                 onChange={e => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                 rows={3}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm resize-none"
+                className="w-full border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2.5 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm resize-none"
                 placeholder={tt('form.notesPlaceholder', 'Any additional notes...')}
               />
             </div>
@@ -1332,7 +1333,7 @@ Rules:
               </button>
               <button
                 onClick={() => { setIsEditing(false); if (!selectedTask) setSelectedId(null); }}
-                className="px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-colors text-sm"
+                className="px-4 py-2.5 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm"
               >
                 {tt('form.cancel', 'Cancel')}
               </button>
@@ -1348,7 +1349,7 @@ Rules:
         <div className="flex-1 flex items-center justify-center text-center p-6">
           <div>
             <ClipboardList className="mx-auto text-gray-300 mb-3" size={48} />
-            <p className="text-gray-400">{tt('list.selectTask', 'Select a task from the list')}</p>
+            <p className="text-gray-400 dark:text-gray-500">{tt('list.selectTask', 'Select a task from the list')}</p>
           </div>
         </div>
       );
@@ -1364,7 +1365,7 @@ Rules:
       <div className="flex-1 overflow-y-auto p-3 sm:p-5 custom-scrollbar">
         <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
           <div className="flex-1 min-w-0">
-            <h2 className="text-lg sm:text-xl font-bold text-gray-800 leading-tight">{safeStr(task.name)}</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-100 leading-tight">{safeStr(task.name)}</h2>
             <div className="flex flex-wrap items-center gap-2 mt-2">
               {statusDef && (
                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusDef.color}`}>
@@ -1382,7 +1383,7 @@ Rules:
                 return (
                   <>
                     <PriorityBadge priority={priority} tt={tt} />
-                    <span className="text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500">
+                    <span className="text-xs px-2 py-0.5 rounded-full border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
                       {tt('form.impact', 'Impact')}: {tt(`impact.${priority.impact}`, priority.impact)}
                     </span>
                     <EffortChip
@@ -1391,7 +1392,7 @@ Rules:
                       tiers={effortTiers}
                     />
                     {priority.urgency && (
-                      <span className="text-xs px-2 py-0.5 rounded-full border border-gray-200 text-gray-500">
+                      <span className="text-xs px-2 py-0.5 rounded-full border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
                         {tt(`urgency.${priority.urgency}`, priority.urgency)}
                       </span>
                     )}
@@ -1399,20 +1400,20 @@ Rules:
                 );
               })()}
               {task.dueDate && (
-                <span className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${overdue ? 'text-red-700 bg-red-50 font-bold' : 'text-gray-500'}`}>
+                <span className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${overdue ? 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 font-bold' : 'text-gray-500 dark:text-gray-400'}`}>
                   {overdue ? <AlertCircle size={11} /> : <Calendar size={11} />}
                   {formatDueDateTime(task.dueDate, task.dueTime, lang, formatDate)}
                   {overdue && ` · ${tt('overdue', 'Overdue')}`}
                 </span>
               )}
               {task.routine?.enabled && (
-                <span className="flex items-center gap-1 text-xs text-violet-600">
+                <span className="flex items-center gap-1 text-xs text-violet-600 dark:text-violet-400">
                   <Repeat size={11} />
                   {tt('routine.badge', 'Routine')}
                 </span>
               )}
               {task.reminder?.enabled && (
-                <span className="flex items-center gap-1 text-xs text-amber-600">
+                <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
                   <Bell size={11} />
                   {isReminderSnoozed(task.reminder)
                     ? tt('reminder.snoozedBadge', 'Snoozed')
@@ -1420,7 +1421,7 @@ Rules:
                 </span>
               )}
               {task.routine?.enabled && task.routine?.endDate && (
-                <span className="flex items-center gap-1 text-xs text-violet-500">
+                <span className="flex items-center gap-1 text-xs text-violet-500 dark:text-violet-400">
                   <Repeat size={11} />
                   {tt('routine.until', 'Until')} {formatDate(task.routine.endDate, lang)}
                 </span>
@@ -1435,14 +1436,14 @@ Rules:
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => openEditForm(task)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
             >
               <Edit2 size={13} />
               {tt('detail.editDetails', 'Edit')}
             </button>
             <button
               onClick={() => handleDelete(task.id)}
-              className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+              className="p-1.5 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors"
             >
               <Trash2 size={15} />
             </button>
@@ -1450,12 +1451,12 @@ Rules:
         </div>
 
         {task.description && (
-          <p className="text-sm text-gray-600 mb-4 whitespace-pre-wrap">{safeStr(task.description)}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 whitespace-pre-wrap">{safeStr(task.description)}</p>
         )}
 
         {task.reminder?.enabled && (
-          <div className="mb-4 p-3 rounded-xl border border-amber-100 bg-amber-50/60">
-            <p className="text-xs font-semibold text-amber-800 uppercase tracking-wide mb-2">
+          <div className="mb-4 p-3 rounded-xl border border-amber-100 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-900/20">
+            <p className="text-xs font-semibold text-amber-800 dark:text-amber-200 uppercase tracking-wide mb-2">
               {tt('reminder.snoozeTitle', 'Reminder')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -1464,7 +1465,7 @@ Rules:
                   key={minutes}
                   type="button"
                   onClick={() => handleSnoozeReminder(task.id, minutes)}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white border border-amber-200 text-amber-800 hover:bg-amber-100 transition-colors"
+                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
                 >
                   {tt(`reminder.snooze${minutes}`, `${minutes} min`)}
                 </button>
@@ -1480,11 +1481,11 @@ Rules:
         )}
 
         <div className="mb-4">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+          <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
             {tt('form.steps', 'Steps')} ({steps.length})
           </h3>
           {steps.length === 0 ? (
-            <p className="text-sm text-gray-400 italic py-2">{tt('detail.noSteps', 'No steps. Click "Edit Details" to add.')}</p>
+            <p className="text-sm text-gray-400 dark:text-gray-500 italic py-2">{tt('detail.noSteps', 'No steps. Click "Edit Details" to add.')}</p>
           ) : (
             <div className="space-y-2">
               {steps.map(step => renderStepRow(step, false, task.id))}
@@ -1494,8 +1495,8 @@ Rules:
 
         {task.notes && (
           <div>
-            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{tt('detail.notes', 'Notes')}</h3>
-            <p className="text-sm text-gray-600 whitespace-pre-wrap bg-gray-50 rounded-xl p-3">{safeStr(task.notes)}</p>
+            <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">{tt('detail.notes', 'Notes')}</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-wrap bg-gray-50 dark:bg-gray-900 rounded-xl p-3">{safeStr(task.notes)}</p>
           </div>
         )}
       </div>
@@ -1509,21 +1510,21 @@ Rules:
 
     return (
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        <div className={`w-full md:w-72 shrink-0 flex flex-col border-gray-200 ${isRTL ? 'border-l' : 'border-r'} bg-white ${showDetailOnMobile ? 'hidden md:flex' : 'flex'}`}>
-          <div className="p-2 sm:p-3 border-b border-gray-100 space-y-2">
+        <div className={`w-full md:w-72 shrink-0 flex flex-col border-gray-200 dark:border-gray-700 ${isRTL ? 'border-l' : 'border-r'} bg-white dark:bg-gray-800 ${showDetailOnMobile ? 'hidden md:flex' : 'flex'}`}>
+          <div className="p-2 sm:p-3 border-b border-gray-100 dark:border-gray-700 space-y-2">
             <div className="relative">
-              <Search size={14} className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-400`} />
+              <Search size={14} className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500`} />
               <input
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={tt('list.searchPlaceholder', 'Search tasks...')}
-                className={`w-full border border-gray-200 rounded-lg py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
+                className={`w-full border border-gray-200 dark:border-gray-700 rounded-lg py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 ${isRTL ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
               />
             </div>
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-600 dark:text-gray-300 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
             >
               <option value="all">{tt('list.allStatuses', 'All Statuses')}</option>
               {STATUSES_TASKS.map(s => (
@@ -1534,7 +1535,7 @@ Rules:
               <select
                 value={labelFilter}
                 onChange={e => setLabelFilter(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-600 dark:text-gray-300 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
               >
                 <option value="all">{tt('list.allLabels', 'All Labels')}</option>
                 {labels.map(l => (
@@ -1545,7 +1546,7 @@ Rules:
             <select
               value={typeFilter}
               onChange={e => setTypeFilter(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-600 dark:text-gray-300 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
             >
               <option value="all">{tt('list.allTypes', 'All Types')}</option>
               <option value="untyped">{tt('type.untyped', 'No type')}</option>
@@ -1556,7 +1557,7 @@ Rules:
           </div>
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             {visible.length === 0 ? (
-              <div className="p-4 text-center text-gray-400 text-sm">
+              <div className="p-4 text-center text-gray-400 dark:text-gray-500 text-sm">
                 {tasks.length === 0 ? tt('list.noTasks', 'No tasks yet.') : tt('list.noResults', 'No results found.')}
               </div>
             ) : (
@@ -1572,10 +1573,10 @@ Rules:
                       key={task.id}
                       onClick={() => { setSelectedId(task.id); setIsEditing(false); }}
                       style={task.cardColor ? { backgroundColor: task.cardColor } : undefined}
-                      className={`w-full text-left px-3 sm:px-4 py-3 min-h-[52px] border-b border-gray-50 transition-colors ${isRTL ? 'border-r-4' : 'border-l-4'} ${getBandStyle(priority.band).stripe} ${task.cardColor ? '' : 'hover:bg-emerald-50 active:bg-emerald-100'} ${isSelected ? 'ring-2 ring-inset ring-emerald-500' : ''} ${isSelected && !task.cardColor ? 'bg-emerald-50' : ''}`}
+                      className={`w-full text-left px-3 sm:px-4 py-3 min-h-[52px] border-b border-gray-50 transition-colors ${isRTL ? 'border-r-4' : 'border-l-4'} ${getBandStyle(priority.band).stripe} ${task.cardColor ? '' : 'hover:bg-emerald-50 dark:hover:bg-emerald-900/30 active:bg-emerald-100 dark:active:bg-emerald-900/50'} ${isSelected ? 'ring-2 ring-inset ring-emerald-500' : ''} ${isSelected && !task.cardColor ? 'bg-emerald-50 dark:bg-emerald-900/20' : ''}`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="font-semibold text-gray-800 text-xs sm:text-sm truncate flex-1">{safeStr(task.name)}</p>
+                        <p className="font-semibold text-gray-800 dark:text-gray-100 text-xs sm:text-sm truncate flex-1">{safeStr(task.name)}</p>
                         <PriorityBadge priority={priority} tt={tt} />
                       </div>
                       <div className="flex items-center gap-2 mt-1">
@@ -1586,13 +1587,13 @@ Rules:
                         )}
                         <TypeBadge type={task.type} tt={tt} />
                         {overdue && (
-                          <span className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded border font-medium text-red-700 bg-red-50 border-red-200">
+                          <span className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded border font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
                             <AlertCircle size={10} />
                             {tt('overdue', 'Overdue')}
                           </span>
                         )}
                         {prog && (
-                          <span className="text-xs text-gray-400">{prog.done}/{prog.total}</span>
+                          <span className="text-xs text-gray-400 dark:text-gray-500">{prog.done}/{prog.total}</span>
                         )}
                       </div>
                       {(() => {
@@ -1612,7 +1613,7 @@ Rules:
                 {remaining > 0 && (
                   <button
                     onClick={() => setVisibleCount(v => v + 25)}
-                    className="w-full py-3 text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
+                    className="w-full py-3 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors font-medium"
                   >
                     {tt('list.loadMore', 'Load more')} ({remaining} {tt('list.remaining', 'remaining')})
                   </button>
@@ -1621,13 +1622,13 @@ Rules:
             )}
           </div>
         </div>
-        <div className={`flex-1 flex flex-col min-h-0 bg-slate-50 ${!showDetailOnMobile ? 'hidden md:flex' : 'flex'}`}>
+        <div className={`flex-1 flex flex-col min-h-0 bg-slate-50 dark:bg-slate-900 ${!showDetailOnMobile ? 'hidden md:flex' : 'flex'}`}>
           {showDetailOnMobile && (
-            <div className="md:hidden sticky top-0 bg-white/90 backdrop-blur-sm p-2.5 border-b border-gray-200 z-10 shrink-0">
+            <div className="md:hidden sticky top-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-2.5 border-b border-gray-200 dark:border-gray-700 z-10 shrink-0">
               <button
                 type="button"
                 onClick={() => { setSelectedId(null); setIsEditing(false); }}
-                className="flex items-center gap-2 text-emerald-700 font-bold text-sm"
+                className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-sm"
               >
                 <BackArrow size={18} /> {tt('list.backToList', 'Back to List')}
               </button>
@@ -1640,28 +1641,28 @@ Rules:
   };
 
   const renderStats = () => (
-    <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 min-h-0 custom-scrollbar">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 dark:bg-slate-900 min-h-0 custom-scrollbar">
       <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
-        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2">
-          <BarChart2 className="text-emerald-600" /> {tt('stats.title', 'Statistics')}
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+          <BarChart2 className="text-emerald-600 dark:text-emerald-400" /> {tt('stats.title', 'Statistics')}
         </h2>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: tt('stats.total', 'Tasks'), value: stats.total, color: 'text-emerald-600' },
-            { label: tt('stats.active', 'Active'), value: stats.active, color: 'text-blue-600' },
-            { label: tt('stats.completed', 'Completed'), value: stats.completed, color: 'text-green-600' },
-            { label: tt('stats.doneSteps', 'Steps Done'), value: `${stats.doneSteps}/${stats.totalSteps}`, color: 'text-purple-600' },
+            { label: tt('stats.total', 'Tasks'), value: stats.total, color: 'text-emerald-600 dark:text-emerald-400' },
+            { label: tt('stats.active', 'Active'), value: stats.active, color: 'text-blue-600 dark:text-blue-400' },
+            { label: tt('stats.completed', 'Completed'), value: stats.completed, color: 'text-green-600 dark:text-green-400' },
+            { label: tt('stats.doneSteps', 'Steps Done'), value: `${stats.doneSteps}/${stats.totalSteps}`, color: 'text-purple-600 dark:text-purple-400' },
           ].map(card => (
-            <div key={card.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-5 text-center">
+            <div key={card.label} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-3 sm:p-5 text-center">
               <div className={`text-2xl sm:text-3xl font-black mb-1 ${card.color}`}>{card.value}</div>
-              <div className="text-xs sm:text-sm text-gray-500 font-medium">{card.label}</div>
+              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium">{card.label}</div>
             </div>
           ))}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-gray-800 mb-4">{tt('stats.byStatus', 'By Status')}</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
+          <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4">{tt('stats.byStatus', 'By Status')}</h3>
           <div className="space-y-3">
             {STATUSES_TASKS.map(s => {
               const count = stats.byStatus[s.id] || 0;
@@ -1672,9 +1673,9 @@ Rules:
                     <span className={`px-2 py-0.5 rounded-md text-xs font-bold border ${s.color}`}>
                       {tt(`status.${s.id}`, s.id)}
                     </span>
-                    <span className="text-gray-600 font-semibold">{count}</span>
+                    <span className="text-gray-600 dark:text-gray-300 font-semibold">{count}</span>
                   </div>
-                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
@@ -1683,10 +1684,10 @@ Rules:
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-          <h3 className="font-bold text-gray-800 mb-4">{tt('stats.byLabel', 'By Label')}</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
+          <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4">{tt('stats.byLabel', 'By Label')}</h3>
           {labels.length === 0 ? (
-            <p className="text-sm text-gray-400 italic">{tt('form.noLabels', 'No labels yet.')}</p>
+            <p className="text-sm text-gray-400 dark:text-gray-500 italic">{tt('form.noLabels', 'No labels yet.')}</p>
           ) : (
             <div className="space-y-3">
               {labels.map(l => {
@@ -1701,9 +1702,9 @@ Rules:
                       >
                         {l.text}
                       </span>
-                      <span className="text-gray-600 font-semibold">{count}</span>
+                      <span className="text-gray-600 dark:text-gray-300 font-semibold">{count}</span>
                     </div>
-                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
                       <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: l.color }} />
                     </div>
                   </div>
@@ -1714,20 +1715,20 @@ Rules:
         </div>
 
         {stats.total > 0 && stats.totalSteps > 0 && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-800 mb-3">{tt('stats.doneSteps', 'Steps Done')}</h3>
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5">
+            <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-3">{tt('stats.doneSteps', 'Steps Done')}</h3>
             <div className="flex items-center gap-4">
-              <div className="text-4xl font-black text-emerald-600">
+              <div className="text-4xl font-black text-emerald-600 dark:text-emerald-400">
                 {stats.totalSteps === 0 ? 0 : Math.round((stats.doneSteps / stats.totalSteps) * 100)}%
               </div>
               <div className="flex-1">
-                <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-emerald-500 rounded-full transition-all"
                     style={{ width: `${stats.totalSteps === 0 ? 0 : Math.round((stats.doneSteps / stats.totalSteps) * 100)}%` }}
                   />
                 </div>
-                <p className="text-sm text-gray-500 mt-1">{stats.doneSteps} / {stats.totalSteps} {tt('form.steps', 'steps')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{stats.doneSteps} / {stats.totalSteps} {tt('form.steps', 'steps')}</p>
               </div>
             </div>
           </div>
@@ -1739,45 +1740,45 @@ Rules:
   );
 
   const renderTimeline = () => (
-    <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 min-h-0 custom-scrollbar">
+    <div className="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-50 dark:bg-slate-900 min-h-0 custom-scrollbar">
       <div className="max-w-3xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-2">
-          <Activity className="text-emerald-600" /> {t('timeline.title')}
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-8 flex items-center gap-2">
+          <Activity className="text-emerald-600 dark:text-emerald-400" /> {t('timeline.title')}
         </h2>
         {timelineEvents.length === 0 ? (
-          <div className="text-center text-gray-500 mt-10">{t('timeline.empty')}</div>
+          <div className="text-center text-gray-500 dark:text-gray-400 mt-10">{t('timeline.empty')}</div>
         ) : (
-          <div className={`relative ${timelineBorder} border-emerald-200 space-y-8`}>
+          <div className={`relative ${timelineBorder} border-emerald-200 dark:border-emerald-800 space-y-8`}>
             {timelineEvents.map((event, index) => (
               <div key={index} className="relative">
                 <div className={`absolute ${timelineDot} top-1 w-4 h-4 rounded-full border-4 border-white shadow-sm ${event.overdue ? 'bg-red-500' : event.isStep ? 'bg-blue-400' : 'bg-emerald-500'}`} />
                 <button
                   type="button"
                   onClick={() => navigateTo('list', event.parentId)}
-                  className={`w-full text-left bg-white p-5 rounded-xl shadow-sm border hover:shadow-md transition-shadow ${event.overdue ? 'border-red-200' : 'border-gray-100'}`}
+                  className={`w-full text-left bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border hover:shadow-md transition-shadow ${event.overdue ? 'border-red-200 dark:border-red-800' : 'border-gray-100 dark:border-gray-700'}`}
                 >
                   <div className="flex justify-between items-start mb-2 gap-2">
-                    <span className={`px-2 py-1 text-xs font-bold rounded-md ${event.isStep ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                    <span className={`px-2 py-1 text-xs font-bold rounded-md ${event.isStep ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200' : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200'}`}>
                       {event.isStep ? tt('timeline.step', 'Step') : tt('timeline.dueDate', 'Due date')}
                     </span>
-                    <span className="text-sm text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded shrink-0">
+                    <span className="text-sm text-gray-500 dark:text-gray-400 font-medium bg-gray-50 dark:bg-gray-900 px-2 py-1 rounded shrink-0">
                       {formatDate(event.date, lang)}
                     </span>
                   </div>
-                  <h3 className="font-bold text-lg text-gray-800 mb-0.5">{event.taskName}</h3>
+                  <h3 className="font-bold text-lg text-gray-800 dark:text-gray-100 mb-0.5">{event.taskName}</h3>
                   {event.isStep ? (
-                    <p className="text-sm text-gray-600">{event.stepTitle}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">{event.stepTitle}</p>
                   ) : (
-                    <p className="text-sm text-gray-500 capitalize">{tt(`status.${event.status}`, event.status)}</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 capitalize">{tt(`status.${event.status}`, event.status)}</p>
                   )}
                   {event.overdue && (
-                    <div className="flex items-center gap-1.5 mt-2 text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-lg">
+                    <div className="flex items-center gap-1.5 mt-2 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded-lg">
                       <AlertCircle size={13} />
                       {tt('timeline.stepOverdue', 'Step date is after task due date!')}
                     </div>
                   )}
                   {!event.isStep && event.notes && (
-                    <p className="text-gray-600 text-sm mt-2 whitespace-pre-wrap line-clamp-3">{event.notes}</p>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm mt-2 whitespace-pre-wrap line-clamp-3">{event.notes}</p>
                   )}
                 </button>
               </div>
@@ -1801,7 +1802,7 @@ Rules:
   ];
 
   return (
-    <div className="flex flex-col h-dvh bg-white" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="flex flex-col h-dvh bg-white dark:bg-gray-800" dir={isRTL ? 'rtl' : 'ltr'}>
       <UpdateBanner />
       {/* Header */}
       <header className={`bg-gradient-to-r ${isRTL ? 'from-emerald-700 to-green-600' : 'from-green-600 to-emerald-700'} text-white shadow-md flex-shrink-0`}>
@@ -1826,7 +1827,7 @@ Rules:
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-            <button onClick={openNewForm} className="flex items-center gap-1.5 bg-white text-emerald-700 hover:bg-green-50 active:bg-green-100 px-2 sm:px-4 py-2 rounded-lg font-bold shadow-sm transition-colors text-xs sm:text-sm min-h-[44px] touch-manipulation">
+            <button onClick={openNewForm} className="flex items-center gap-1.5 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 hover:bg-green-50 dark:hover:bg-green-900/30 active:bg-green-100 dark:active:bg-green-900/50 px-2 sm:px-4 py-2 rounded-lg font-bold shadow-sm transition-colors text-xs sm:text-sm min-h-[44px] touch-manipulation">
               <Plus size={16} className="shrink-0" />
               <span className="shrink-0">{tt('header.addTask', 'Add Task')}</span>
             </button>
@@ -1888,7 +1889,7 @@ Rules:
               <button
                 type="button"
                 onClick={() => runInstall(t)}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm min-h-[40px] transition-colors hover:bg-green-50 active:bg-green-100 shrink-0"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 shadow-sm min-h-[40px] transition-colors hover:bg-green-50 dark:hover:bg-green-900/30 active:bg-green-100 dark:active:bg-green-900/50 shrink-0"
                 title={t('header.installApp')}
               >
                 <Smartphone size={16} className="shrink-0" />
@@ -1898,6 +1899,7 @@ Rules:
 
             {/* Desktop controls */}
             <LanguageSwitcher accentClassName="text-green-100" />
+            <ThemeToggle accentClassName="text-green-100" />
 
             <div className="hidden md:flex bg-white/10 rounded-lg p-1">
               <button onClick={handleExport} title={t('header.downloadTooltip')} className="p-2 bg-green-500/20 hover:bg-green-500/40 rounded text-white transition-colors border border-green-400/30">
@@ -1955,40 +1957,41 @@ Rules:
               {mobileMenuOpen && (
                 <MobileOverflowMenu isRTL={isRTL} onClose={() => setMobileMenuOpen(false)}>
                   <LanguageSwitcher variant="mobile" onSelect={() => setMobileMenuOpen(false)} />
+                  <ThemeToggle variant="mobile" />
                   {user && (
-                    <button onClick={() => { syncNow(); setMobileMenuOpen(false); }} disabled={syncing} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100 disabled:opacity-50">
-                      <RefreshCw size={16} className={`text-blue-500 ${syncing ? 'animate-spin' : ''}`} /> {t('header.syncNow')}
+                    <button onClick={() => { syncNow(); setMobileMenuOpen(false); }} disabled={syncing} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700 disabled:opacity-50">
+                      <RefreshCw size={16} className={`text-blue-500 dark:text-blue-400 ${syncing ? 'animate-spin' : ''}`} /> {t('header.syncNow')}
                     </button>
                   )}
-                  <button onClick={() => { handleExport(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-                    <Download size={16} className="text-green-600" /> {t('header.downloadTooltip')}
+                  <button onClick={() => { handleExport(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
+                    <Download size={16} className="text-green-600 dark:text-green-400" /> {t('header.downloadTooltip')}
                   </button>
-                  <button onClick={() => { handleExportCsv(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-                    <FileSpreadsheet size={16} className="text-emerald-600" /> {t('header.downloadCsvTooltip', 'Download as CSV (for spreadsheets)')}
+                  <button onClick={() => { handleExportCsv(); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
+                    <FileSpreadsheet size={16} className="text-emerald-600 dark:text-emerald-400" /> {t('header.downloadCsvTooltip', 'Download as CSV (for spreadsheets)')}
                   </button>
-                  <label className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100 cursor-pointer">
-                    <Upload size={16} className="text-blue-600" /> {t('header.uploadTooltip')}
+                  <label className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700 cursor-pointer">
+                    <Upload size={16} className="text-blue-600 dark:text-blue-400" /> {t('header.uploadTooltip')}
                     <input type="file" accept=".json" onChange={e => { handleImport(e); setMobileMenuOpen(false); }} className="hidden" />
                   </label>
-                  <button type="button" data-testid="open-templates" onClick={() => { setShowTemplates(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
+                  <button type="button" data-testid="open-templates" onClick={() => { setShowTemplates(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
                     <span>📚</span> {t('templates.titleTasks', 'Task Planning Prompts')}
                   </button>
-                  <button onClick={() => { setShowGoalsFinder(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
+                  <button onClick={() => { setShowGoalsFinder(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
                     <span>🎯</span> {t('ai.goalsAndTasks', 'Goals & Tasks')}
                   </button>
-                  <button onClick={() => { setShowAISettings(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
-                    <Settings size={16} className="text-gray-500" /> {t('header.aiSettings', 'AI Settings')}
+                  <button onClick={() => { setShowAISettings(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
+                    <Settings size={16} className="text-gray-500 dark:text-gray-400" /> {t('header.aiSettings', 'AI Settings')}
                   </button>
-                  <button onClick={() => { setShowTasksWelcome(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100">
+                  <button onClick={() => { setShowTasksWelcome(true); setMobileMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 active:bg-gray-100 dark:active:bg-gray-700">
                     <span>💡</span> {tt('board.viewTutorial', 'View welcome')}
                   </button>
                   {canInstall && (
                     <button
                       type="button"
                       onClick={() => { runInstall(t); setMobileMenuOpen(false); }}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 border-t border-gray-100"
+                      className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 active:bg-emerald-100 dark:active:bg-emerald-900/50 border-t border-gray-100 dark:border-gray-700"
                     >
-                      <Smartphone size={16} className="text-emerald-600" /> {t('header.installApp')}
+                      <Smartphone size={16} className="text-emerald-600 dark:text-emerald-400" /> {t('header.installApp')}
                     </button>
                   )}
                 </MobileOverflowMenu>
@@ -2011,7 +2014,7 @@ Rules:
               key={id}
               type="button"
               onClick={() => navigateTo(id)}
-              className={`px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-t-lg font-medium flex items-center gap-0.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-[10px] sm:text-sm min-h-[34px] sm:min-h-[44px] touch-manipulation ${activeTab === id ? 'bg-gray-50 text-emerald-800' : 'bg-white/10 text-green-100 hover:bg-white/20 active:bg-white/25'}`}
+              className={`px-2 sm:px-4 py-1.5 sm:py-2.5 rounded-t-lg font-medium flex items-center gap-0.5 sm:gap-2 transition-colors whitespace-nowrap flex-shrink-0 text-[10px] sm:text-sm min-h-[34px] sm:min-h-[44px] touch-manipulation ${activeTab === id ? 'bg-gray-50 dark:bg-gray-900 text-emerald-800 dark:text-emerald-200' : 'bg-white/10 text-green-100 hover:bg-white/20 active:bg-white/25'}`}
             >
               <span className="hidden sm:inline-flex shrink-0"><Icon size={15} /></span>
               <span className="shrink-0">{label}</span>
@@ -2066,16 +2069,16 @@ Rules:
       )}
 
       {reminderPrompt && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[min(100%,24rem)] bg-amber-50 border border-amber-200 text-amber-950 px-4 py-3 rounded-xl shadow-xl z-50">
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[min(100%,24rem)] bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-950 px-4 py-3 rounded-xl shadow-xl z-50">
           <p className="text-sm font-semibold mb-1">{reminderPrompt.name}</p>
-          <p className="text-xs text-amber-800 mb-3">{tt('reminder.prompt', 'Snooze this reminder?')}</p>
+          <p className="text-xs text-amber-800 dark:text-amber-200 mb-3">{tt('reminder.prompt', 'Snooze this reminder?')}</p>
           <div className="flex flex-wrap gap-2">
             {SNOOZE_MINUTES.map(minutes => (
               <button
                 key={minutes}
                 type="button"
                 onClick={() => handleSnoozeReminder(reminderPrompt.taskId, minutes)}
-                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-amber-300 hover:bg-amber-100"
+                className="px-2.5 py-1 text-xs font-bold rounded-lg bg-white dark:bg-gray-800 border border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/50"
               >
                 {tt(`reminder.snooze${minutes}`, `${minutes} min`)}
               </button>
@@ -2083,7 +2086,7 @@ Rules:
             <button
               type="button"
               onClick={() => setReminderPrompt(null)}
-              className="px-2.5 py-1 text-xs font-bold rounded-lg text-amber-700 hover:bg-amber-100"
+              className="px-2.5 py-1 text-xs font-bold rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50"
             >
               {tt('reminder.dismiss', 'Dismiss')}
             </button>

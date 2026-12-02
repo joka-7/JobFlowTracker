@@ -24,6 +24,13 @@ that had been silently missed rather than deliberately deferred.
   **Settings → Your data** deletes everything synced and revokes access.
 
 ### Added
+- **Dark theme** (#78). A header button cycles Match system → Light → Dark;
+  the choice is saved, and "Match system" follows the OS setting live. The
+  theme is applied to `<html data-theme>` before the first render, so there
+  is no flash. Every light Tailwind colour class has a `dark:` twin, the
+  calendar's pinned light colours now apply only in the light theme, and the
+  AI settings panel gets the dark palette through its `--md-*` variables.
+  `e2e/dark-mode.spec.js` replaces the skipped placeholders.
 - **Back button closes dialogs first.** On a phone, the Back button or
   swipe now closes the open form, dialog or menu (`useBackClose`, ported from
   KanDOne) instead of changing the tab behind it, and pressing Back on the
