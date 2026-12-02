@@ -89,6 +89,13 @@ export const JOBSEEKER_FUNNEL_ORDER = [
   'applied', 'hr_call', 'initial_manager_interview', 'tech_interview', 'manager_interview', 'home_assignment', 'vp_ceo_interview', 'hr_interview', 'references', 'offer',
 ];
 
+/**
+ * Funnel stages use the status colour with a slightly stronger border. Only the
+ * light-theme border token is touched: a plain replace of "200" would hit the
+ * first 200 in the string, which is the dark text colour.
+ */
+export const toFunnelColor = (color) => color.replace(/\bborder-([a-z]+)-200\b/, 'border-$1-300');
+
 export const getFunnelOrder = (mode) =>
   mode === 'recruiter' ? RECRUITER_FUNNEL_ORDER : JOBSEEKER_FUNNEL_ORDER;
 

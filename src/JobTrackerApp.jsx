@@ -13,7 +13,7 @@ import {
 import { initAI, getJobFinderSystemPrompt, getCandidateFinderSystemPrompt } from './services/aiAssistant';
 import {
   getStatuses, getTerminalStatuses, getRejectedStatuses, getFunnelOrder, getFunnelGroups,
-  getStorageKey, INTERVIEW_TYPE_KEYS, filterItemsForMode,
+  getStorageKey, INTERVIEW_TYPE_KEYS, filterItemsForMode, toFunnelColor,
 } from './statuses';
 import Onboarding from './components/Onboarding';
 import UpdateBanner from './components/UpdateBanner';
@@ -923,7 +923,7 @@ Rules:
       return {
         id,
         label: tStatus(id),
-        color: statusDef ? statusDef.color.replace('border-', 'border-').replace('200', '300') : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-600',
+        color: statusDef ? toFunnelColor(statusDef.color) : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-gray-600',
       };
     });
     const FUNNEL_ORDER = funnelOrder;
