@@ -37,6 +37,8 @@ import {
 import { saveJsonFile, saveCsvFile } from './utils/saveFile';
 import { toCSV } from './utils/csv';
 import { useBackGestureGuard } from './hooks/useBackGestureGuard';
+import { useBackClose } from './hooks/useBackClose';
+import ExitConfirmDialog from './components/ExitConfirmDialog';
 import { formatDate } from './utils/date';
 import { appendNote } from './utils/notes';
 import { useCloudSync, countUnsyncedRecords } from './hooks/useCloudSync';
@@ -131,6 +133,7 @@ export default function TasksApp({ onModeChange }) {
   const [newStepTitle, setNewStepTitle] = useState('');
   const [visibleCount, setVisibleCount] = useState(25);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showAISettings, setShowAISettings] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -405,12 +408,40 @@ export default function TasksApp({ onModeChange }) {
     window.history.pushState({ tab, selectedId: taskId }, '');
   }, []);
 
-  useBackGestureGuard({
+  const releaseBackGuard = useBackGestureGuard({
     activeTab,
     selectedId,
     onNavigate: (tab, itemId) => { setActiveTab(tab); setSelectedId(itemId); setIsEditing(false); },
-    onExit: () => { setActiveTab('board'); setSelectedId(null); setIsEditing(false); },
+    onExit: () => {
+      if (activeTab === 'board' && !selectedId && !isEditing) {
+        setShowExitConfirm(true);
+        return;
+      }
+      setActiveTab('board');
+      setSelectedId(null);
+      setIsEditing(false);
+    },
   });
+
+  // Two entries sit above the one the app was opened on (the guard's sentinel
+  // and the re-armed entry), so -2 steps out of the app where the browser has
+  // an earlier page. On a PWA or Android shell there is none and this is a
+  // no-op; with the guard released the next Back then leaves.
+  const leaveApp = () => {
+    releaseBackGuard();
+    setShowExitConfirm(false);
+    window.history.go(-2);
+  };
+
+  // Back closes the open form, dialog or menu before it leaves the view.
+  useBackClose(isEditing, () => setIsEditing(false), 'editing');
+  useBackClose(showTasksWelcome, () => setShowTasksWelcome(false), 'welcome');
+  useBackClose(showTemplates, () => setShowTemplates(false), 'templates');
+  useBackClose(showAISettings, () => setShowAISettings(false), 'ai-settings');
+  useBackClose(chatOpen, () => setChatOpen(false), 'chat');
+  useBackClose(showGoalsFinder, () => setShowGoalsFinder(false), 'goals-finder');
+  useBackClose(Boolean(simulationData), () => setSimulationData(null), 'simulation');
+  useBackClose(mobileMenuOpen, () => setMobileMenuOpen(false), 'mobile-menu');
 
   const isSavingRef = useRef(false);
   const handleSave = async () => {
@@ -2058,6 +2089,10 @@ Rules:
             </button>
           </div>
         </div>
+      )}
+
+      {showExitConfirm && (
+        <ExitConfirmDialog t={t} onStay={() => setShowExitConfirm(false)} onLeave={leaveApp} />
       )}
 
       {showTasksWelcome && (

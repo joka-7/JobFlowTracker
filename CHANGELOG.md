@@ -24,6 +24,12 @@ that had been silently missed rather than deliberately deferred.
   **Settings → Your data** deletes everything synced and revokes access.
 
 ### Added
+- **Back button closes dialogs first.** On a phone, the Back button or
+  swipe now closes the open form, dialog or menu (`useBackClose`, ported from
+  KanDOne) instead of changing the tab behind it, and pressing Back on the
+  main board asks "Leave the app?" before letting go of the back gesture
+  (#79). Where the browser has no earlier page to return to (an installed
+  app), choosing Leave releases the guard and the next Back leaves.
 - A privacy page (`/privacy.html`), linked from Settings → Links, saying what stays on the device and what goes to the user's own Google Drive or AI provider. Google's OAuth branding page requires its link.
 - **Android app** (Capacitor), built and signed by
   `.github/workflows/android.yml`; the latest APK is attached to the newest

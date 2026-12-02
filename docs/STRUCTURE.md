@@ -9,8 +9,10 @@ to refresh it, and never edit between the markers by hand.
 JobFlowTracker/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
+│   │   ├── bug.yml
 │   │   ├── bug_report.md         # GitHub issue template: bug report
 │   │   ├── config.yml
+│   │   ├── feature.yml
 │   │   └── feature_request.md    # GitHub issue template: feature request
 │   ├── workflows/
 │   │   ├── android.yml
@@ -168,6 +170,7 @@ JobFlowTracker/
 │   │   ├── AppErrorBoundary.test.jsx
 │   │   ├── ChatModal.aiConfig.test.jsx
 │   │   ├── ChatModal.test.jsx
+│   │   ├── ExitConfirmDialog.test.jsx
 │   │   ├── JobTrackerApp.simulation.test.jsx
 │   │   ├── ModeSelection.test.jsx
 │   │   ├── Onboarding.test.jsx
@@ -200,6 +203,7 @@ JobFlowTracker/
 │   │   ├── taskPriority.test.js
 │   │   ├── taskTypes.test.js
 │   │   ├── templateQuestions.test.js
+│   │   ├── useBackClose.test.jsx
 │   │   ├── useBackGestureGuard.test.js
 │   │   ├── useCloudSync.test.js
 │   │   ├── usePwaInstall.test.js
@@ -222,6 +226,7 @@ JobFlowTracker/
 │   │   ├── ChatModal.jsx
 │   │   ├── DriveDataSection.jsx
 │   │   ├── EffortPicker.jsx
+│   │   ├── ExitConfirmDialog.jsx
 │   │   ├── GithubIcon.jsx
 │   │   ├── KanbanDndBoard.jsx
 │   │   ├── LabelPicker.jsx
@@ -247,6 +252,7 @@ JobFlowTracker/
 │   │   ├── interviewTemplates.js
 │   │   └── taskTemplates.js
 │   ├── hooks/                    # Custom hooks: cloud sync, toast, back-gesture guard
+│   │   ├── useBackClose.js
 │   │   ├── useBackGestureGuard.js
 │   │   ├── useCloudSync.js
 │   │   ├── useModalA11y.js

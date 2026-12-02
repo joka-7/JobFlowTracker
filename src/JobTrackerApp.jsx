@@ -52,6 +52,8 @@ import { useToast } from './hooks/useToast';
 import { saveJsonFile, saveCsvFile } from './utils/saveFile';
 import { toCSV } from './utils/csv';
 import { useBackGestureGuard } from './hooks/useBackGestureGuard';
+import { useBackClose } from './hooks/useBackClose';
+import ExitConfirmDialog from './components/ExitConfirmDialog';
 import { itemsInColumn } from './utils/boardOrder';
 
 const Linkedin = ({ size = 16, ...p }) => (
@@ -167,6 +169,7 @@ export default function JobTrackerApp({ mode = 'jobseeker', onModeChange }) {
   const [showAIFinder, setShowAIFinder] = useState(false);
   const [rejectionCompany, setRejectionCompany] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const { canInstall, runInstall } = usePwaInstall();
 
   // UX Improvements: Search, Filter, Bulk Actions
@@ -336,12 +339,40 @@ export default function JobTrackerApp({ mode = 'jobseeker', onModeChange }) {
     }
   }, []);
 
-  useBackGestureGuard({
+  const releaseBackGuard = useBackGestureGuard({
     activeTab,
     selectedId,
     onNavigate: (tab, itemId) => { setActiveTab(tab); setSelectedId(itemId); setIsEditing(false); },
-    onExit: () => { setActiveTab('board'); setSelectedId(null); setIsEditing(false); },
+    onExit: () => {
+      if (activeTab === 'board' && !selectedId && !isEditing) {
+        setShowExitConfirm(true);
+        return;
+      }
+      setActiveTab('board');
+      setSelectedId(null);
+      setIsEditing(false);
+    },
   });
+
+  // Two entries sit above the one the app was opened on (the guard's sentinel
+  // and the re-armed entry), so -2 steps out of the app where the browser has
+  // an earlier page. On a PWA or Android shell there is none and this is a
+  // no-op; with the guard released the next Back then leaves.
+  const leaveApp = () => {
+    releaseBackGuard();
+    setShowExitConfirm(false);
+    window.history.go(-2);
+  };
+
+  // Back closes the open form, dialog or menu before it leaves the view.
+  useBackClose(isEditing, () => setIsEditing(false), 'editing');
+  useBackClose(showOnboarding, () => setShowOnboarding(false), 'onboarding');
+  useBackClose(showAISettings, () => setShowAISettings(false), 'ai-settings');
+  useBackClose(showTemplates, () => setShowTemplates(false), 'templates');
+  useBackClose(showAIFinder, () => setShowAIFinder(false), 'ai-finder');
+  useBackClose(Boolean(simulationData), () => setSimulationData(null), 'simulation');
+  useBackClose(Boolean(rejectionCompany), () => setRejectionCompany(null), 'rejection');
+  useBackClose(mobileMenuOpen, () => setMobileMenuOpen(false), 'mobile-menu');
 
   const handleSignIn = async () => {
     try {
@@ -1872,6 +1903,10 @@ Rules:
 
 
 
+
+      {showExitConfirm && (
+        <ExitConfirmDialog t={t} onStay={() => setShowExitConfirm(false)} onLeave={leaveApp} />
+      )}
 
       {showOnboarding && (
         <Onboarding

@@ -127,6 +127,7 @@ Supports Google Gemini, Groq (free tier), Ollama (free/local), Anthropic Claude,
 - **Onboarding wizard** — 5-step guided tour on first visit (job seeker only)
 - **3 languages** — English, Hebrew (RTL), French; persists across sessions
 - **Keyboard shortcuts** — `N` to add a company/candidate/task, `Esc` to close
+- **Back button on mobile** — closes the open form, dialog or menu first; on the main board it asks before leaving the app
 - **Search & multi-status filter** — free-text search plus toggleable status pills narrow the list view (job seeker / recruiter)
 - **Bulk actions** — select multiple companies/candidates with checkboxes to bulk change status, export, or delete (with confirmation) via the bulk actions bar
 

@@ -867,5 +867,11 @@
       "Salary Offer": "Discussion offre",
       "Other": "Autre"
     }
+  },
+  "exit": {
+    "title": "Quitter l'application ?",
+    "body": "Vos données sont enregistrées sur cet appareil.",
+    "stay": "Rester",
+    "leave": "Quitter"
   }
 }
