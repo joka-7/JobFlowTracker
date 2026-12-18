@@ -21,7 +21,7 @@ export default function PriorityBadge({ priority, tt, showBise = true }) {
       </span>
       {showBise && priority.isBise && (
         <span
-          className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded border font-bold bg-amber-100 text-amber-700 border-amber-200"
+          className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded border font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800"
           title={tt('priorityView.biseTitle', 'Big impact, small effort — do these first')}
         >
           <Zap size={9} />

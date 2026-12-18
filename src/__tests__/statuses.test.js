@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   getStatuses, getTerminalStatuses, getRejectedStatuses, getFunnelOrder,
   getStorageKey, resolveInitialAppMode, filterItemsForMode,
-  STATUSES_JOBSEEKER, STATUSES_RECRUITER,
+  STATUSES_JOBSEEKER, STATUSES_RECRUITER, toFunnelColor,
 } from '../statuses';
 import { sanitizeTrackerRecords } from '../sanitize';
 
@@ -101,5 +101,27 @@ describe('statuses', () => {
     const sanitized = sanitizeTrackerRecords(input, { mode: 'recruiter' });
     expect(sanitized.find(r => r.id === '1').mode).toBe('recruiter');
     expect(sanitized.find(r => r.id === '2').mode).toBe('jobseeker');
+  });
+
+  describe('toFunnelColor', () => {
+    it.each([
+      ['light border only', 'bg-blue-100 text-blue-800 border-blue-200', 'bg-blue-100 text-blue-800 border-blue-300'],
+      [
+        'dark classes left alone',
+        'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800',
+        'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-800',
+      ],
+      ['no 200 border', 'bg-gray-100 text-gray-800 border-gray-300', 'bg-gray-100 text-gray-800 border-gray-300'],
+    ])('darkens the light border: %s', (_label, input, expected) => {
+      expect(toFunnelColor(input)).toBe(expected);
+    });
+
+    it('keeps every status colour well formed', () => {
+      const all = [...STATUSES_JOBSEEKER, ...STATUSES_RECRUITER].filter(s => /border-[a-z]+-200/.test(s.color));
+      all.forEach(({ color }) => {
+        const out = toFunnelColor(color);
+        expect([/border-[a-z]+-300/.test(out), /border-[a-z]+-200/.test(out)]).toEqual([true, false]);
+      });
+    });
   });
 });

@@ -1,30 +1,31 @@
 import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, Briefcase, BookOpen, CheckSquare, ListChecks, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../hooks/useTheme';
 
 const TYPE_STYLES = {
   interview: {
     bg: 'bg-blue-500',
     light: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-    border: 'border-blue-300',
+    border: 'border-blue-300 dark:border-blue-700',
     icon: Briefcase,
   },
   assignment: {
     bg: 'bg-orange-500',
     light: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
-    border: 'border-orange-300',
+    border: 'border-orange-300 dark:border-orange-700',
     icon: BookOpen,
   },
   task: {
     bg: 'bg-green-500',
     light: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-    border: 'border-green-300',
+    border: 'border-green-300 dark:border-green-700',
     icon: CheckSquare,
   },
   step: {
     bg: 'bg-blue-500',
     light: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-    border: 'border-blue-300',
+    border: 'border-blue-300 dark:border-blue-700',
     icon: ListChecks,
   },
 };
@@ -39,6 +40,9 @@ function toLocalDateStr(date) {
 const DEFAULT_LEGEND_TYPES = ['interview', 'assignment', 'task'];
 
 export default function CalendarView({ events = [], onEventClick, isRTL = false, legendTypes }) {
+  // Explicit ink colour: the light theme pins it against smart invert (see index.css).
+  const { theme } = useTheme();
+  const ink = theme === 'dark' ? '#f3f4f6' : '#111827';
   const { t, i18n } = useTranslation();
   const locale = i18n.language === 'he' ? 'he-IL' : i18n.language === 'fr' ? 'fr-FR' : 'en-US';
 
@@ -108,7 +112,7 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
 
   return (
     <div
-      className="calendar-force-light flex flex-col md:flex-row gap-4 p-4 bg-white text-gray-900 rounded-xl"
+      className="calendar-force-light flex flex-col md:flex-row gap-4 p-4 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl"
       dir={isRTL ? 'rtl' : 'ltr'}
     >
       {/* Calendar grid */}
@@ -117,33 +121,33 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
         <div className="flex items-center justify-between mb-4 gap-2">
           <button
             onClick={isRTL ? nextMonth : prevMonth}
-            className="calendar-nav-btn p-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 transition-colors shrink-0 touch-manipulation"
+            className="calendar-nav-btn p-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shrink-0 touch-manipulation"
             aria-label="Previous month"
           >
-            <ChevronLeft className="w-5 h-5 text-gray-800" style={{ color: '#1f2937' }} />
+            <ChevronLeft className="w-5 h-5 text-gray-800 dark:text-gray-100" style={{ color: ink }} />
           </button>
           <div className="flex flex-col sm:flex-row items-center gap-2 min-w-0 flex-1 justify-center">
             <h2
               className="calendar-month-title text-base sm:text-lg font-semibold capitalize text-center leading-tight"
-              style={{ color: '#111827', WebkitTextFillColor: '#111827' }}
+              style={{ color: ink, WebkitTextFillColor: ink }}
             >
               {monthLabel}
             </h2>
             <button
               type="button"
               onClick={goToday}
-              className="calendar-today-btn text-xs px-2.5 py-1 rounded-md border border-gray-400 bg-white hover:bg-gray-50 font-medium transition-colors shrink-0"
-              style={{ color: '#111827' }}
+              className="calendar-today-btn text-xs px-2.5 py-1 rounded-md border border-gray-400 dark:border-gray-500 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 font-medium transition-colors shrink-0"
+              style={{ color: ink }}
             >
               {t('calendar.today')}
             </button>
           </div>
           <button
             onClick={isRTL ? prevMonth : nextMonth}
-            className="calendar-nav-btn p-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 transition-colors shrink-0 touch-manipulation"
+            className="calendar-nav-btn p-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors shrink-0 touch-manipulation"
             aria-label="Next month"
           >
-            <ChevronRight className="w-5 h-5 text-gray-800" style={{ color: '#1f2937' }} />
+            <ChevronRight className="w-5 h-5 text-gray-800 dark:text-gray-100" style={{ color: ink }} />
           </button>
         </div>
 
@@ -157,10 +161,10 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
         </div>
 
         {/* Day cells */}
-        <div className="grid grid-cols-7 gap-px bg-gray-200 rounded-lg overflow-hidden border border-gray-300">
+        <div className="grid grid-cols-7 gap-px bg-gray-200 dark:bg-gray-600 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600">
           {cells.map((date, idx) => {
             if (!date) {
-              return <div key={`empty-${idx}`} className="bg-gray-50 min-h-[72px]" />;
+              return <div key={`empty-${idx}`} className="bg-gray-50 dark:bg-gray-900 min-h-[72px]" />;
             }
             const key = toLocalDateStr(date);
             const dayEvents = eventsByDay[key] || [];
@@ -176,12 +180,12 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
                 tabIndex={0}
                 onClick={() => setSelectedDay(isSelected ? null : key)}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDay(isSelected ? null : key); } }}
-                className={`bg-white min-h-[72px] p-1 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-400
-                  ${isSelected ? 'ring-2 ring-inset ring-blue-500' : 'hover:bg-blue-50'}
+                className={`bg-white dark:bg-gray-800 min-h-[72px] p-1 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-400
+                  ${isSelected ? 'ring-2 ring-inset ring-blue-500' : 'hover:bg-blue-50 dark:hover:bg-blue-900/30'}
                 `}
               >
                 <div className={`text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full mb-1
-                  ${isToday ? 'bg-blue-600 text-white' : 'text-gray-800'}
+                  ${isToday ? 'bg-blue-600 text-white' : 'text-gray-800 dark:text-gray-100'}
                 `}>
                   {date.getDate()}
                 </div>
@@ -203,7 +207,7 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
                     );
                   })}
                   {overflow > 0 && (
-                    <div className="text-xs text-gray-600 px-1">+{overflow} more</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300 px-1">+{overflow} more</div>
                   )}
                 </div>
               </div>
@@ -216,7 +220,7 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
           {legendEntries.map((type) => {
             const style = TYPE_STYLES[type];
             return (
-              <div key={type} className="flex items-center gap-1 text-xs text-gray-700">
+              <div key={type} className="flex items-center gap-1 text-xs text-gray-700 dark:text-gray-200">
                 <span className={`w-2 h-2 rounded-full ${style.bg}`} />
                 <span className="capitalize">{t(`calendar.type.${type}`)}</span>
               </div>
@@ -227,17 +231,17 @@ export default function CalendarView({ events = [], onEventClick, isRTL = false,
 
       {/* Day detail panel */}
       <div className={`md:w-72 transition-all ${selectedDay ? 'block' : 'hidden md:block'}`}>
-        <div className="bg-white rounded-lg border border-gray-300 text-gray-900 h-full [color-scheme:light]">
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 h-full [color-scheme:light]">
           {selectedDay ? (
             <>
               <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-gray-500" />
+                  <Calendar className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                   <span className="font-medium text-sm text-gray-900 dark:text-white">
                     {new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(selectedDay + 'T00:00:00'))}
                   </span>
                 </div>
-                <button onClick={() => setSelectedDay(null)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <button onClick={() => setSelectedDay(null)} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-200">
                   <X className="w-4 h-4" />
                 </button>
               </div>

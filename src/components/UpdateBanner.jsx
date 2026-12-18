@@ -16,7 +16,7 @@ export default function UpdateBanner() {
       <span className="font-medium">{t('update.available', 'A new version is available')}</span>
       <button
         onClick={applyPwaUpdate}
-        className="flex items-center gap-1.5 bg-white text-indigo-700 px-3 py-1 rounded-lg font-bold text-sm shrink-0 hover:bg-indigo-50 transition-colors"
+        className="flex items-center gap-1.5 bg-white dark:bg-gray-800 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-lg font-bold text-sm shrink-0 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors"
       >
         <RefreshCw size={14} /> {t('update.refresh', 'Refresh')}
       </button>

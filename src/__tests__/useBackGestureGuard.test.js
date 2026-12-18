@@ -68,6 +68,37 @@ describe('useBackGestureGuard', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
+  it('ignores a popstate whose state belongs to an overlay', () => {
+    const onNavigate = vi.fn();
+    const onExit = vi.fn();
+    renderHook(() => useBackGestureGuard({
+      activeTab: 'board', selectedId: null, onNavigate, onExit,
+    }));
+    fireVersion({ tab: 'list', selectedId: 'abc', jobflowOverlay: 'editing' });
+    expect([onNavigate.mock.calls.length, onExit.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  it('calls the latest onExit, not the one from the first render', () => {
+    const firstExit = vi.fn();
+    const latestExit = vi.fn();
+    const { rerender } = renderHook(({ onExit }) => useBackGestureGuard({
+      activeTab: 'board', selectedId: null, onNavigate: vi.fn(), onExit,
+    }), { initialProps: { onExit: firstExit } });
+    rerender({ onExit: latestExit });
+    fireVersion(null);
+    expect([firstExit.mock.calls.length, latestExit.mock.calls.length]).toEqual([0, 1]);
+  });
+
+  it('stops guarding once the returned release function is called', () => {
+    const onExit = vi.fn();
+    const { result } = renderHook(() => useBackGestureGuard({
+      activeTab: 'board', selectedId: null, onNavigate: vi.fn(), onExit,
+    }));
+    act(() => result.current());
+    fireVersion(null);
+    expect(onExit).not.toHaveBeenCalled();
+  });
+
   it('removes the popstate listener on unmount', () => {
     const removeSpy = vi.spyOn(window, 'removeEventListener');
     const { unmount } = renderHook(() => useBackGestureGuard({

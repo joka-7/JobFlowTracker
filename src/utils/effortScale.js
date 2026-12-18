@@ -54,30 +54,30 @@ export const EFFORT_TICK_CLASSES = [
   // carries the magnitude within that unit. Every pair clears WCAG AA 4.5:1 —
   // shade 600 with white text does not, which is why the ramps skip it.
   // minutes
-  'bg-emerald-300 text-emerald-950 border-emerald-400',
+  'bg-emerald-300 dark:bg-emerald-800 text-emerald-950 border-emerald-400',
   'bg-emerald-400 text-emerald-950 border-emerald-500',
   'bg-emerald-500 text-emerald-950 border-emerald-600',
   'bg-emerald-700 text-white border-emerald-800',
   // hours
-  'bg-teal-300 text-teal-950 border-teal-400',
+  'bg-teal-300 dark:bg-teal-800 text-teal-950 border-teal-400',
   'bg-teal-400 text-teal-950 border-teal-500',
   'bg-teal-500 text-teal-950 border-teal-600',
   'bg-teal-700 text-white border-teal-800',
   // days
-  'bg-sky-300 text-sky-950 border-sky-400',
+  'bg-sky-300 dark:bg-sky-800 text-sky-950 border-sky-400',
   'bg-sky-400 text-sky-950 border-sky-500',
   'bg-sky-500 text-sky-950 border-sky-600',
   'bg-sky-700 text-white border-sky-800',
   'bg-sky-800 text-white border-sky-900',
   // months
-  'bg-indigo-300 text-indigo-950 border-indigo-400',
+  'bg-indigo-300 dark:bg-indigo-800 text-indigo-950 border-indigo-400',
   'bg-indigo-400 text-indigo-950 border-indigo-500',
   'bg-indigo-600 text-white border-indigo-700',
   'bg-indigo-700 text-white border-indigo-800',
   'bg-indigo-800 text-white border-indigo-900',
   // years
-  'bg-slate-300 text-slate-950 border-slate-400',
-  'bg-slate-400 text-slate-950 border-slate-500',
+  'bg-slate-300 dark:bg-slate-600 text-slate-950 border-slate-400 dark:border-slate-500',
+  'bg-slate-400 dark:bg-slate-500 text-slate-950 border-slate-500',
   'bg-slate-500 text-white border-slate-600',
   'bg-slate-600 text-white border-slate-700',
   'bg-slate-700 text-white border-slate-800',
@@ -85,7 +85,7 @@ export const EFFORT_TICK_CLASSES = [
 
 /** Colour for a tick index; falls back to a neutral chip when unset. */
 export const getEffortTickClass = (index) =>
-  EFFORT_TICK_CLASSES[index] || 'bg-gray-100 text-gray-600 border-gray-200';
+  EFFORT_TICK_CLASSES[index] || 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700';
 
 /** Ticks belonging to one unit (for rendering the picker one row at a time). */
 export const getTicksForUnit = (unit) =>

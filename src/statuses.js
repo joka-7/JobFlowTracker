@@ -3,32 +3,32 @@ import heLocale from './locales/he.json';
 import frLocale from './locales/fr.json';
 
 export const STATUSES_JOBSEEKER = [
-  { id: 'applied', color: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { id: 'hr_call', color: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { id: 'initial_manager_interview', color: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
-  { id: 'tech_interview', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
-  { id: 'manager_interview', color: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { id: 'vp_ceo_interview', color: 'bg-rose-100 text-rose-800 border-rose-200' },
-  { id: 'hr_interview', color: 'bg-pink-100 text-pink-800 border-pink-200' },
-  { id: 'home_assignment', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
-  { id: 'references', color: 'bg-teal-100 text-teal-800 border-teal-200' },
-  { id: 'offer', color: 'bg-green-100 text-green-800 border-green-200' },
-  { id: 'frozen', color: 'bg-gray-100 text-gray-800 border-gray-200' },
-  { id: 'rejected', color: 'bg-red-100 text-red-800 border-red-200' },
-  { id: 'ghosted', color: 'bg-slate-100 text-slate-600 border-slate-200' },
-  { id: 'withdrawn', color: 'bg-stone-100 text-stone-700 border-stone-300' },
+  { id: 'applied', color: 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800' },
+  { id: 'hr_call', color: 'bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-200 border-purple-200 dark:border-purple-800' },
+  { id: 'initial_manager_interview', color: 'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-800 dark:text-cyan-200 border-cyan-200 dark:border-cyan-800' },
+  { id: 'tech_interview', color: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800' },
+  { id: 'manager_interview', color: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800' },
+  { id: 'vp_ceo_interview', color: 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800' },
+  { id: 'hr_interview', color: 'bg-pink-100 dark:bg-pink-900/40 text-pink-800 dark:text-pink-200 border-pink-200 dark:border-pink-800' },
+  { id: 'home_assignment', color: 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800' },
+  { id: 'references', color: 'bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-200 border-teal-200 dark:border-teal-800' },
+  { id: 'offer', color: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 border-green-200 dark:border-green-800' },
+  { id: 'frozen', color: 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 border-gray-200 dark:border-gray-700' },
+  { id: 'rejected', color: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 border-red-200 dark:border-red-800' },
+  { id: 'ghosted', color: 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+  { id: 'withdrawn', color: 'bg-stone-100 dark:bg-stone-700 text-stone-700 dark:text-stone-200 border-stone-300 dark:border-stone-600' },
 ];
 
 export const STATUSES_RECRUITER = [
-  { id: 'applied', color: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { id: 'screening', color: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { id: 'phone_screen', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
-  { id: 'technical', color: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { id: 'final_interview', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
-  { id: 'offer_extended', color: 'bg-teal-100 text-teal-800 border-teal-200' },
-  { id: 'offer_accepted', color: 'bg-green-100 text-green-800 border-green-200' },
-  { id: 'rejected', color: 'bg-red-100 text-red-800 border-red-200' },
-  { id: 'withdrawn', color: 'bg-stone-100 text-stone-700 border-stone-300' },
+  { id: 'applied', color: 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800' },
+  { id: 'screening', color: 'bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-200 border-purple-200 dark:border-purple-800' },
+  { id: 'phone_screen', color: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800' },
+  { id: 'technical', color: 'bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800' },
+  { id: 'final_interview', color: 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800' },
+  { id: 'offer_extended', color: 'bg-teal-100 dark:bg-teal-900/40 text-teal-800 dark:text-teal-200 border-teal-200 dark:border-teal-800' },
+  { id: 'offer_accepted', color: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 border-green-200 dark:border-green-800' },
+  { id: 'rejected', color: 'bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 border-red-200 dark:border-red-800' },
+  { id: 'withdrawn', color: 'bg-stone-100 dark:bg-stone-700 text-stone-700 dark:text-stone-200 border-stone-300 dark:border-stone-600' },
 ];
 
 export const getStatuses = (mode) =>
@@ -89,6 +89,13 @@ export const JOBSEEKER_FUNNEL_ORDER = [
   'applied', 'hr_call', 'initial_manager_interview', 'tech_interview', 'manager_interview', 'home_assignment', 'vp_ceo_interview', 'hr_interview', 'references', 'offer',
 ];
 
+/**
+ * Funnel stages use the status colour with a slightly stronger border. Only the
+ * light-theme border token is touched: a plain replace of "200" would hit the
+ * first 200 in the string, which is the dark text colour.
+ */
+export const toFunnelColor = (color) => color.replace(/\bborder-([a-z]+)-200\b/, 'border-$1-300');
+
 export const getFunnelOrder = (mode) =>
   mode === 'recruiter' ? RECRUITER_FUNNEL_ORDER : JOBSEEKER_FUNNEL_ORDER;
 
@@ -111,10 +118,10 @@ export const getFunnelGroups = (mode) =>
   mode === 'recruiter' ? RECRUITER_FUNNEL_GROUPS : JOBSEEKER_FUNNEL_GROUPS;
 
 export const STATUSES_TASKS = [
-  { id: 'active', color: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { id: 'on_hold', color: 'bg-yellow-100 text-yellow-800 border-yellow-200' },
-  { id: 'completed', color: 'bg-green-100 text-green-800 border-green-200' },
-  { id: 'cancelled', color: 'bg-gray-100 text-gray-600 border-gray-200' },
+  { id: 'active', color: 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800' },
+  { id: 'on_hold', color: 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800' },
+  { id: 'completed', color: 'bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 border-green-200 dark:border-green-800' },
+  { id: 'cancelled', color: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700' },
 ];
 
 export const STEP_STATUSES = ['todo', 'in_progress', 'done', 'blocked'];

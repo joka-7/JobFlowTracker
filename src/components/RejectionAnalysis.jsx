@@ -33,7 +33,7 @@ export default function RejectionAnalysis({ company, language, t, onClose, onOpe
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
         <div className="bg-gradient-to-r from-red-500 to-pink-600 p-5 text-white flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2 font-bold text-lg mb-0.5">
@@ -49,7 +49,7 @@ export default function RejectionAnalysis({ company, language, t, onClose, onOpe
         <div className="p-6">
           {!aiReady && !loading && !text && !error ? (
             <div className="text-center space-y-4">
-              <p className="text-gray-600 text-sm">{t('rejection.aiNeeded', 'Enable AI to get personalized improvement suggestions.')}</p>
+              <p className="text-gray-600 dark:text-gray-300 text-sm">{t('rejection.aiNeeded', 'Enable AI to get personalized improvement suggestions.')}</p>
               <button
                 onClick={() => { onClose(); onOpenSettings(); }}
                 className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg transition-colors"
@@ -59,14 +59,14 @@ export default function RejectionAnalysis({ company, language, t, onClose, onOpe
             </div>
           ) : error ? (
             <div className="space-y-3">
-              <p className="text-red-600 text-sm">{error}</p>
+              <p className="text-red-600 dark:text-red-400 text-sm">{error}</p>
               <div className="flex gap-3">
-                <button onClick={run} className="text-sm text-indigo-600 hover:underline">
+                <button onClick={run} className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
                   {t('rejection.retry', 'Try again')}
                 </button>
                 <button
                   onClick={() => { onClose(); onOpenSettings(); }}
-                  className="text-sm text-purple-600 hover:underline"
+                  className="text-sm text-purple-600 dark:text-purple-400 hover:underline"
                 >
                   ⚙️ {t('ai.changeSettings', 'Change AI settings')}
                 </button>
@@ -75,13 +75,13 @@ export default function RejectionAnalysis({ company, language, t, onClose, onOpe
           ) : (
             <div>
               {loading && !text && (
-                <div className="flex items-center gap-2 text-gray-500 text-sm">
+                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                   <Loader2 size={16} className="animate-spin" />
                   {t('rejection.analyzing', 'Analyzing your rejection...')}
                 </div>
               )}
               {text && (
-                <div className="text-sm text-gray-700 leading-relaxed space-y-1">
+                <div className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed space-y-1">
                   {text.split('\n').map((line, i) => (
                     <p key={i}><MarkdownText text={line} /></p>
                   ))}
@@ -97,7 +97,7 @@ export default function RejectionAnalysis({ company, language, t, onClose, onOpe
             <button
               onClick={() => { onSave(text); setSaved(true); setTimeout(() => setSaved(false), 2000); }}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                saved ? 'bg-green-100 text-green-700' : 'bg-gray-100 hover:bg-gray-200 text-gray-600'
+                saved ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'
               }`}
             >
               <Save size={14} />
@@ -106,7 +106,7 @@ export default function RejectionAnalysis({ company, language, t, onClose, onOpe
           ) : <div />}
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors text-sm"
+            className="px-5 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium rounded-lg transition-colors text-sm"
           >
             {t('rejection.close', 'Close')}
           </button>

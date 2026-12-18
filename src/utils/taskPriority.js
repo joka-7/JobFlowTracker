@@ -53,10 +53,10 @@ const BAND_THRESHOLDS = [
 
 /** Band → Tailwind classes. Literal strings so Tailwind keeps them. */
 export const BAND_STYLES = {
-  critical: { stripe: 'border-l-red-500', pill: 'bg-red-100 text-red-700 border-red-200' },
-  high: { stripe: 'border-l-amber-500', pill: 'bg-amber-100 text-amber-700 border-amber-200' },
-  medium: { stripe: 'border-l-sky-500', pill: 'bg-sky-100 text-sky-700 border-sky-200' },
-  low: { stripe: 'border-l-gray-300', pill: 'bg-gray-100 text-gray-600 border-gray-200' },
+  critical: { stripe: 'border-l-red-500', pill: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800' },
+  high: { stripe: 'border-l-amber-500', pill: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800' },
+  medium: { stripe: 'border-l-sky-500', pill: 'bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800' },
+  low: { stripe: 'border-l-gray-300', pill: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700' },
 };
 
 export const getBandStyle = (band) => BAND_STYLES[band] || BAND_STYLES.low;

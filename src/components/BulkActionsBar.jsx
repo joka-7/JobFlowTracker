@@ -21,10 +21,10 @@ export default function BulkActionsBar({
   if (selectedCount === 0) return null;
 
   return (
-    <div className="sticky bottom-4 left-4 right-4 bg-white border-2 border-purple-500 rounded-lg shadow-lg p-4 z-40">
+    <div className="sticky bottom-4 left-4 right-4 bg-white dark:bg-gray-800 border-2 border-purple-500 rounded-lg shadow-lg p-4 z-40">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         {/* Selection count */}
-        <div className="text-sm font-semibold text-gray-700">
+        <div className="text-sm font-semibold text-gray-700 dark:text-gray-200">
           {selectedCount} {t('bulkActions.selected', 'selected')}
         </div>
 
@@ -42,7 +42,7 @@ export default function BulkActionsBar({
               </button>
 
               {showStatusMenu && (
-                <div className="absolute bottom-full mb-2 start-0 bg-white border border-gray-300 rounded-lg shadow-lg p-2 min-w-[150px] z-50">
+                <div className="absolute bottom-full mb-2 start-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-2 min-w-[150px] z-50">
                   {statusOptions.map(status => (
                     <button
                       key={status.id}
@@ -50,7 +50,7 @@ export default function BulkActionsBar({
                         onBulkStatusUpdate(status.id);
                         setShowStatusMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 hover:bg-gray-100 rounded text-sm"
+                      className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded text-sm"
                       disabled={loading}
                     >
                       {status.label}
@@ -82,7 +82,7 @@ export default function BulkActionsBar({
           {/* Clear selection */}
           <button
             onClick={onClearSelection}
-            className="px-3 py-2 text-sm font-medium border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1"
+            className="px-3 py-2 text-sm font-medium border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors flex items-center gap-1"
             disabled={loading}
           >
             <X size={16} /> {t('bulkActions.clear', 'Clear')}
@@ -93,14 +93,14 @@ export default function BulkActionsBar({
       {/* Delete confirmation modal */}
       {showConfirmDelete && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm">
-            <h3 className="font-bold text-lg text-red-600 mb-2">{t('bulkActions.deleteConfirmTitle', 'Delete')} {selectedCount} {t('bulkActions.items', 'items?')}</h3>
-            <p className="text-gray-700 mb-4">{t('bulkActions.deleteConfirmBody', 'This action cannot be undone.')}</p>
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 max-w-sm">
+            <h3 className="font-bold text-lg text-red-600 dark:text-red-400 mb-2">{t('bulkActions.deleteConfirmTitle', 'Delete')} {selectedCount} {t('bulkActions.items', 'items?')}</h3>
+            <p className="text-gray-700 dark:text-gray-200 mb-4">{t('bulkActions.deleteConfirmBody', 'This action cannot be undone.')}</p>
 
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setShowConfirmDelete(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700"
                 disabled={loading}
               >
                 {t('bulkActions.cancel', 'Cancel')}

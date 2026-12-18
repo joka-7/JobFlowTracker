@@ -4,7 +4,10 @@ import { initPwaUpdate } from './pwaUpdate'
 import './index.css'
 import './i18n'
 import App from './App.jsx'
+import { initTheme } from './utils/themeStore'
 
+// Before the first render, so the page never paints in the wrong theme.
+initTheme()
 initPwaUpdate()
 
 // Mobile browsers skip :active/tap-highlight rendering on pages with no

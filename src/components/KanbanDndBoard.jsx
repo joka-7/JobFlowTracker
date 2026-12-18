@@ -40,7 +40,7 @@ export function KanbanColumn({
 
   return (
     <div
-      className={`board-column ${className || ''} ${isOver ? 'ring-2 ring-indigo-300 ring-inset' : ''}`}
+      className={`board-column ${className || ''} ${isOver ? 'ring-2 ring-indigo-300 dark:ring-indigo-700 ring-inset' : ''}`}
       data-kanban-column={id}
     >
       {header}

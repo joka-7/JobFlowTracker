@@ -53,7 +53,7 @@ export default function EffortPicker({
   return (
     <div className="space-y-1.5">
       {label && (
-        <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</span>
+        <span className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</span>
       )}
       <div className="flex flex-wrap gap-1" role="tablist" aria-label={tt('effort.unitGroup', 'Effort unit')}>
         {EFFORT_UNITS.map((unit) => (
@@ -66,7 +66,7 @@ export default function EffortPicker({
             className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors ${
               unit === activeUnit
                 ? 'bg-gray-800 text-white border-gray-800'
-                : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
+                : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500'
             }`}
           >
             {tt(`duration.${unit}`, unit)}
@@ -88,8 +88,8 @@ export default function EffortPicker({
           aria-label={noneLabel}
           className={`flex items-center justify-center rounded-md border transition-all ${chipSize} ${
             activeIndex === -1
-              ? 'bg-gray-200 text-gray-700 border-gray-400 ring-2 ring-gray-400'
-              : 'bg-white text-gray-400 border-gray-200 hover:border-gray-400'
+              ? 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 border-gray-400 dark:border-gray-500 ring-2 ring-gray-400 dark:ring-gray-500'
+              : 'bg-white dark:bg-gray-800 text-gray-400 dark:text-gray-500 border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500'
           }`}
         >
           <Ban size={11} />

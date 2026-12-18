@@ -13,8 +13,8 @@ const TasksApp = lazy(() => import('./TasksApp'));
 
 function AppLoadingFallback() {
   return (
-    <div className="flex items-center justify-center h-dvh bg-gray-50">
-      <Loader2 className="animate-spin text-gray-400" size={28} />
+    <div className="flex items-center justify-center h-dvh bg-gray-50 dark:bg-gray-900">
+      <Loader2 className="animate-spin text-gray-400 dark:text-gray-500" size={28} />
     </div>
   );
 }
