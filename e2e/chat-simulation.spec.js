@@ -96,10 +96,9 @@ test.describe('Chat and mock interview (browser e2e)', () => {
 
     await page.getByRole('button', { name: /open ai settings/i }).click();
     const settingsDialog = page.getByRole('dialog');
-    await settingsDialog.locator('select').selectOption({ label: 'Google Gemini' });
-    await settingsDialog.getByRole('button', { name: /Add provider/i }).click();
-    await expect(settingsDialog.locator('input[type="password"]')).toBeVisible();
+    await settingsDialog.locator('select').selectOption('gemini');
     await settingsDialog.locator('input[type="password"]').fill('e2e-test-key-saved-in-ui');
+    await settingsDialog.getByRole('button', { name: 'Add', exact: true }).click();
     const doneBtn = settingsDialog.getByRole('button', { name: /^Done$/i });
     await doneBtn.scrollIntoViewIfNeeded();
     await doneBtn.click();

@@ -27,24 +27,21 @@ beforeEach(() => {
 describe('APIKeySettings — ModelPicker path (dispatcherFeatures.ui: true)', () => {
   it('renders the shared ModelPicker empty state with no providers configured', () => {
     render(<APIKeySettings {...defaultProps} />);
-    expect(screen.getByText(/No providers added yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/To turn the AI on you need a key/i)).toBeInTheDocument();
   });
 
-  it('adding a provider through ModelPicker persists via saveConfig and re-syncs aiAssistant', async () => {
+  it('adding a key through ModelPicker persists via saveConfig and re-syncs aiAssistant', async () => {
     const { loadAIConfigFromStorage } = await import('../services/aiAssistant');
     const user = userEvent.setup();
     render(<APIKeySettings {...defaultProps} />);
 
-    const select = screen.getByLabelText('Choose a provider to add');
-    await user.selectOptions(select, 'anthropic');
-    await user.click(screen.getByRole('button', { name: '+ Add provider' }));
+    await user.selectOptions(screen.getByLabelText(/Choose a provider/), 'anthropic');
+    await user.type(screen.getByLabelText(/Paste it here/), 'fake-anthropic-key-for-tests');
+    await user.click(screen.getByRole('button', { name: 'Add' }));
 
     expect(loadAIConfigFromStorage).toHaveBeenCalled();
-    // saveConfig (the package's own persistence) strips empty-string keys
-    // before writing — a freshly added provider has one blank key slot in
-    // the UI, but nothing worth persisting yet.
     expect(JSON.parse(localStorage.getItem('aiConfig')).providers).toEqual([
-      { provider: 'anthropic', model: expect.any(String), apiKeys: [] },
+      { provider: 'anthropic', model: expect.any(String), apiKeys: ['fake-anthropic-key-for-tests'] },
     ]);
   });
 
