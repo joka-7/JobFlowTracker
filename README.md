@@ -246,11 +246,12 @@ JobFlowTracker/
 ├── .github/
 ├── android/
 ├── docs/
-├── e2e/             # Playwright end-to-end tests
+├── e2e/                 # Playwright end-to-end tests
 ├── public/
-├── scripts/         # Bundle-size check + icon generation scripts
-├── src/             # App source — mode gate, per-mode UIs, shared services
-├── .ai              # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
+├── scripts/             # Bundle-size check + icon generation scripts
+├── src/                 # App source — mode gate, per-mode UIs, shared services
+├── .ai                  # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
+├── .ai-sync-state.json  # Which generated files ai-sync owns, so a re-run never overwrites a…
 ├── .env.example
 ├── .gitignore
 ├── .gitleaks.toml
@@ -258,15 +259,15 @@ JobFlowTracker/
 ├── .markdownlint.json
 ├── .npmauditignore
 ├── .trivyignore
-├── AGENTS.md        # The compiled coding rules every AI assistant reads — generated, do not…
-├── CHANGELOG.md     # Changelog
-├── CLAUDE.md        # Claude Code's copy of AGENTS.md (generated)
-├── CONTRIBUTING.md  # Contributing to JobFlowTracker
-├── GEMINI.md        # Gemini CLI's copy of AGENTS.md (generated)
+├── AGENTS.md            # The compiled coding rules every AI assistant reads — generated, do not…
+├── CHANGELOG.md         # Changelog
+├── CLAUDE.md            # Claude Code's copy of AGENTS.md (generated)
+├── CONTRIBUTING.md      # Contributing to JobFlowTracker
+├── GEMINI.md            # Gemini CLI's copy of AGENTS.md (generated)
 ├── LICENSE
-├── README.md        # JobFlowTracker
-├── SECURITY.md      # Security Policy
-├── ai-config.toml   # Which rule fragments and target tools ai-sync compiles for this repo
+├── README.md            # JobFlowTracker
+├── SECURITY.md          # Security Policy
+├── ai-config.toml       # Which rule fragments and target tools ai-sync compiles for this repo
 ├── capacitor.config.json
 ├── eslint.config.js
 ├── firestore.rules
@@ -284,8 +285,8 @@ JobFlowTracker/
 Full annotated tree, every file: [`docs/STRUCTURE.md`](docs/STRUCTURE.md). Generated —
 regenerate after adding/renaming a file with:
 ```bash
-python .ai/skills/repo_tree/gen_tree.py --project . --output docs/STRUCTURE.md
-python .ai/skills/repo_tree/gen_tree.py --project . --output README.md --max-depth 1
+python .ai/skills/repo-tree/gen_tree.py --project . --output docs/STRUCTURE.md
+python .ai/skills/repo-tree/gen_tree.py --project . --output README.md --max-depth 1
 ```
 
 ---
