@@ -4,6 +4,7 @@
 # section was replaced by the generated, drift-checked tree below.
 
 [notes]
+".ai-sync-state.json" = "Which generated files ai-sync owns, so a re-run never overwrites a hand-edited one"
 "src" = "App source — mode gate, per-mode UIs, shared services"
 "src/App.jsx" = "Mode gate — lazy-loads JobTrackerApp or TasksApp so a user in one mode never ships the other's code"
 "src/JobTrackerApp.jsx" = "Job seeker + recruiter UI"

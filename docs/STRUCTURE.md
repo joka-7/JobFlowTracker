@@ -9,8 +9,10 @@ to refresh it, and never edit between the markers by hand.
 JobFlowTracker/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
+│   │   ├── bug.yml
 │   │   ├── bug_report.md         # GitHub issue template: bug report
 │   │   ├── config.yml
+│   │   ├── feature.yml
 │   │   └── feature_request.md    # GitHub issue template: feature request
 │   ├── workflows/
 │   │   ├── android.yml
@@ -297,6 +299,7 @@ JobFlowTracker/
 │   ├── storageKeys.js
 │   └── usePwaInstall.js
 ├── .ai                           # Ogen-ai submodule — the shared source of rules, skills and the ai-sync…
+├── .ai-sync-state.json           # Which generated files ai-sync owns, so a re-run never overwrites a…
 ├── .env.example
 ├── .gitignore
 ├── .gitleaks.toml
